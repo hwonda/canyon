@@ -13,6 +13,7 @@ const rnd = (a = 1, b) => (b === undefined ? Math.random() * a : a + Math.random
 const seeded = (s) => () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646;
 const nextFrame = () => new Promise((r) => { const c = new MessageChannel(); c.port1.onmessage = () => r(); c.port2.postMessage(0); });
 const QS = new URLSearchParams(location.search);
+const PHONE = matchMedia('(pointer: coarse)').matches || QS.has('touch'); // smaller terrain map and render presets
 const loadMsg = (t, p) => { if (!$('load-msg')) return; $('load-msg').textContent = t; $('load-fill').style.transform = `scaleX(${p})`; };
 
 // ---------------------------------------------------------------- saved options and records
@@ -31,7 +32,8 @@ renderer.toneMapping = THREE.NoToneMapping;           // the final pass does exp
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.autoClear = false;
 const gl = renderer.getContext();
-gl.getExtension('OES_texture_float_linear'); gl.getExtension('EXT_color_buffer_float');
+// phones: many GPUs (iPhone, Mali) cannot filter 32-bit float textures, so heights fall back to 16-bit and the route field is filtered in the shader
+const FLIN = !!gl.getExtension('OES_texture_float_linear') && !QS.has('nolin'), FRT = !!gl.getExtension('EXT_color_buffer_float');
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 1.2, 70000);
@@ -59,6 +61,8 @@ const ATMO = {
   uJetSh: { value: null }, uJetShM: { value: new THREE.Matrix4() },
 };
 const GLSL_NOISE = `
+${FLIN ? '#define texF(t, u) texture2D(t, u)' : `vec4 texF(highp sampler2D t, vec2 u){ vec2 s = vec2(textureSize(t, 0)), p = u*s - 0.5, f = fract(p); ivec2 i = ivec2(floor(p)), m = ivec2(s) - 1, z = ivec2(0);
+  return mix(mix(texelFetch(t, clamp(i, z, m), 0), texelFetch(t, clamp(i + ivec2(1, 0), z, m), 0), f.x), mix(texelFetch(t, clamp(i + ivec2(0, 1), z, m), 0), texelFetch(t, clamp(i + ivec2(1, 1), z, m), 0), f.x), f.y); }`}
 float h21(vec2 p){ vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 vec2 h22(vec2 p){ vec3 q = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973)); q += dot(q, q.yzx + 33.33); return fract((q.xx + q.yz) * q.zy); }
 float gn(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f*f*f*(f*(f*6.0-15.0)+10.0);

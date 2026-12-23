@@ -53,10 +53,10 @@ const BUTTES = (() => {
 })();
 
 // =============================================================== HEIGHTFIELD (generated on the GPU, read back for collision)
-const NM = 4096, CELL = HALF * 2 / NM, FARH = 40960, NF = 2048;
+const NM = PHONE ? 3072 : 4096, CELL = HALF * 2 / NM, FARH = 40960, NF = 2048;
 const HGLSL = `
 uniform sampler2D tField; uniform vec4 uButte[${BUTTES.length}]; uniform vec4 uPad;
-vec4 pf(vec2 p){ vec2 c = clamp(p, vec2(-${HALF - 20}.0), vec2(${HALF - 20}.0)); vec4 f = texture2D(tField, c/${HALF * 2}.0 + 0.5); f.x += length(p - c); return f; }
+vec4 pf(vec2 p){ vec2 c = clamp(p, vec2(-${HALF - 20}.0), vec2(${HALF - 20}.0)); vec4 f = texF(tField, c/${HALF * 2}.0 + 0.5); f.x += length(p - c); return f; }
 // hard caprock over soft slopes: each layer is a bench followed by a cliff, at the same elevation everywhere
 float strata(float b){
   float L[9]; L[0]=14.0; L[1]=78.0; L[2]=176.0; L[3]=262.0; L[4]=352.0; L[5]=452.0; L[6]=560.0; L[7]=690.0; L[8]=860.0;
@@ -115,7 +115,7 @@ async function buildHeight() {
   const step = 6, n = Math.floor((path.n - 1) / step) + 1, d = new Float32Array(n * 4);
   for (let i = 0; i < n; i++) { const k = Math.min(path.n - 1, i * step); d.set([path.X[k], path.Z[k], k * DS, path.W[k]], i * 4); }
   const seg = new THREE.DataTexture(d, n, 1, THREE.RGBAFormat, THREE.FloatType); seg.needsUpdate = true;
-  const NFD = 1024, frt = new THREE.WebGLRenderTarget(NFD, NFD, { type: THREE.FloatType, magFilter: THREE.LinearFilter, minFilter: THREE.LinearFilter, depthBuffer: false });
+  const NFD = 1024, frt = new THREE.WebGLRenderTarget(NFD, NFD, { type: THREE.FloatType, magFilter: FLIN ? THREE.LinearFilter : THREE.NearestFilter, minFilter: FLIN ? THREE.LinearFilter : THREE.NearestFilter, depthBuffer: false });
   const fm = fsMat({ tSeg: { value: seg } }, `precision highp float; varying vec2 vUv; uniform sampler2D tSeg;
     void main(){ vec2 p = (vUv - 0.5)*${HALF * 2}.0; float best = 1e12; vec4 o = vec4(0.0); vec4 a = texelFetch(tSeg, ivec2(0,0), 0);
       for (int i = 1; i < ${n}; i++) { vec4 b = texelFetch(tSeg, ivec2(i,0), 0); vec2 ab = b.xy - a.xy, ap = p - a.xy; float t = clamp(dot(ap, ab)/dot(ab, ab), 0.0, 1.0); vec2 q = ap - ab*t; float dd = dot(q, q);
@@ -143,7 +143,8 @@ async function buildHeight() {
   };
   await grab(HM.h, NM, CELL, HALF, '협곡 지형 생성', 0.15, 0.4); await grab(HM.far, NF, FARH * 2 / NF, FARH, '먼 산맥 생성', 0.4, 0.45);
   hrt.dispose(); seg.dispose();
-  const ft = (a, N) => { const t = new THREE.DataTexture(a, N, N, THREE.RedFormat, THREE.FloatType); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t; };
+  const half = (a) => { const o = new Uint16Array(a.length); for (let i = 0; i < a.length; i++) o[i] = THREE.DataUtils.toHalfFloat(a[i]); return o; };
+  const ft = (a, N) => { const t = new THREE.DataTexture(FLIN ? a : half(a), N, N, THREE.RedFormat, FLIN ? THREE.FloatType : THREE.HalfFloatType); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t; };
   HM.tex = WU.tHeight.value = ft(HM.h, NM); HM.farTex = WU.tFar.value = ft(HM.far, NF);
   const brt = (N) => new THREE.WebGLRenderTarget(N, N, { depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, anisotropy: 8 });
   HM.bake = brt(NM); HM.farBake = brt(NF); WU.tBake.value = HM.bake.texture; WU.tFarBake.value = HM.farBake.texture;
@@ -250,7 +251,7 @@ function buildTerrain() {
     fragmentShader: `precision highp float; varying vec3 vW; ${GLSL_NOISE} ${GLSL_MAP} ${GLSL_ATMO} ${GLSL_ROCK}
       void main(){ float w = edgeW(vW.xz); vec4 b = texture2D(tBake, vW.xz/${HALF * 2}.0+0.5); if (w > 0.0) b = mix(b, texture2D(tFarBake, vW.xz/${FARH * 2}.0+0.5), w);
         vec2 q = b.xy*2.0-1.0; vec3 N = vec3(q.x, sqrt(max(0.0025, 1.0-dot(q, q))), q.y);
-        float moist = 0.0; if (vW.y < 34.0) { vec4 f = texture2D(tField, vW.xz/${HALF * 2}.0+0.5); moist = (1.0 - smoothstep(3.0, 15.0 + 9.0*vn(vW.xz*0.02), vW.y))*smoothstep(0.9, 1.6, vW.y)*(1.0-smoothstep(60.0, 200.0, f.x - f.z))*0.85; }
+        float moist = 0.0; if (vW.y < 34.0) { vec4 f = texF(tField, vW.xz/${HALF * 2}.0+0.5); moist = (1.0 - smoothstep(3.0, 15.0 + 9.0*vn(vW.xz*0.02), vW.y))*smoothstep(0.9, 1.6, vW.y)*(1.0-smoothstep(60.0, 200.0, f.x - f.z))*0.85; }
         vec3 alb, n; rock(vW, normalize(N), moist, alb, n);
         if (vW.y < 2.2) alb *= mix(0.42, 1.0, smoothstep(-0.4, 2.2, vW.y));       // wet bank
         float ao = b.w*b.w*0.35 + b.w*0.65; float vis = b.z*cloudSh(vW.xz)*jetShadow(vW);
@@ -313,7 +314,7 @@ function buildWater() {
     vertexShader: 'varying vec3 vW; void main(){ vW = vec3(position.x, 0.0, position.z); gl_Position = projectionMatrix*viewMatrix*vec4(vW, 1.0); }',
     fragmentShader: `precision highp float; varying vec3 vW; ${GLSL_NOISE} ${GLSL_MAP} ${GLSL_ATMO} ${GLSL_SKY} ${GLSL_ROCK}
       void main(){ float h = hMap(vW.xz); if (h > 0.6) discard; float depth = max(0.0, -h); float dist = length(vW - cameraPosition);
-        vec4 f = texture2D(tField, vW.xz/${HALF * 2}.0+0.5); vec4 bk = texture2D(tBake, vW.xz/${HALF * 2}.0+0.5);
+        vec4 f = texF(tField, vW.xz/${HALF * 2}.0+0.5); vec4 bk = texture2D(tBake, vW.xz/${HALF * 2}.0+0.5);
         vec2 p = vW.xz; float t = uTime; float fade = 1.0/(1.0 + dist*0.004);
         vec2 g = vec2(gn(p*0.09 + t*0.35), gn(p*0.09 + 9.0 - t*0.3))*0.045 + vec2(gn(p*0.42 + t*0.9), gn(p*0.42 + 5.0 + t*0.8))*0.07*fade + vec2(gn(p*1.7 - t*1.6), gn(p*1.7 + 3.0 + t*1.7))*0.07*fade*fade;
         vec3 n = normalize(vec3(g.x, 1.0, g.y)); vec3 V = normalize(cameraPosition - vW); vec3 R = reflect(-V, n); R.y = abs(R.y) + 0.004; R = normalize(R);
