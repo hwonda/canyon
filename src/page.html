@@ -2,8 +2,12 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>붉은 협곡</title>
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1b0f09">
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -12,7 +16,7 @@
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
 </head>
 <body>
-<canvas id="c"></canvas><canvas id="hud"></canvas>
+<canvas id="c"></canvas><canvas id="hud"></canvas><i id="safe"></i><div id="deck" hidden aria-label="조작 버튼"></div>
 
 <div id="load"><div class="load-in"><h1>붉은 협곡</h1><p id="load-msg">불러오는 중</p><div class="track"><i id="load-fill"></i></div></div></div>
 
@@ -42,27 +46,14 @@
   <p class="note" id="diff-note"></p>
   <div class="row"><span>시간대</span><div class="seg" data-opt="time"><button data-v="dusk">해 질 녘</button><button data-v="day">한낮</button></div></div>
   <div class="row"><span>화질</span><div class="seg" data-opt="quality"><button data-v="auto">자동</button><button data-v="low">낮음</button><button data-v="mid">중간</button><button data-v="high">높음</button></div></div>
-  <label class="row"><span>마우스 감도</span><input type="range" data-opt="sens" min="0.3" max="2.5" step="0.05"></label>
+  <label class="row"><span>조종 감도</span><input type="range" data-opt="sens" min="0.3" max="2.5" step="0.05"></label>
   <label class="row"><span>상하 반전</span><input type="checkbox" data-opt="invert"></label>
   <label class="row"><span>전체 음량</span><input type="range" data-opt="vol" min="0" max="1" step="0.02"></label>
   <label class="row"><span>음악</span><input type="range" data-opt="music" min="0" max="1" step="0.02"></label>
   <button class="big" data-close>닫기</button></div></section>
 
-<section id="help" class="sheet" hidden><div class="panel"><h2>조작법</h2>
-  <dl class="keys">
-    <dt>마우스</dt><dd>노란 원을 움직이면 기체가 따라갑니다</dd>
-    <dt><kbd>A</kbd> <kbd>D</kbd> <kbd>W</kbd> <kbd>S</kbd></dt><dd>선회, 기수 내리기, 기수 올리기 (방향키도 같음)</dd>
-    <dt>왼쪽 버튼, <kbd>Space</kbd></dt><dd>기총</dd>
-    <dt>오른쪽 버튼, <kbd>F</kbd></dt><dd>미사일. 표적 테두리가 붉어지면 유도됩니다</dd>
-    <dt><kbd>G</kbd></dt><dd>폭탄. 하늘색 원에 떨어집니다</dd>
-    <dt><kbd>X</kbd></dt><dd>플레어. 날아오는 미사일을 속입니다</dd>
-    <dt><kbd>Shift</kbd></dt><dd>애프터버너. 벽과 지면 가까이 날면 빨리 찹니다</dd>
-    <dt><kbd>Q</kbd></dt><dd>감속. 급선회하거나 적을 앞으로 보낼 때</dd>
-    <dt><kbd>R</kbd></dt><dd>표적 바꾸기</dd>
-    <dt><kbd>C</kbd> <kbd>B</kbd></dt><dd>시점 바꾸기, 뒤 보기</dd>
-    <dt><kbd>Esc</kbd> <kbd>M</kbd></dt><dd>일시 정지, 소리 끄기</dd>
-    <dt>게임패드</dt><dd>왼쪽 스틱 조종, RT 기총, A 미사일, B 폭탄, X 플레어, LB 감속, RB 애프터버너</dd>
-  </dl><button class="big" data-close>닫기</button></div></section>
+<section id="help" class="sheet" hidden><div class="panel wide"><h2 tabindex="-1">조작법</h2>
+  <div id="keymap"></div><button class="big" data-close>닫기</button></div></section>
 
 <noscript>이 게임은 자바스크립트가 필요합니다.</noscript>
 <script src="assets/gfx.js"></script>

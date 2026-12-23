@@ -35,10 +35,12 @@ const FINAL = fsMat({ t: { value: null }, tB: { value: null }, tR: { value: null
     c = pow(max(c, 0.0), vec3(1.0/2.2)); c += (h(gl_FragCoord.xy + fract(uTime*7.13)*100.0) - 0.5)*0.022; c *= 1.0 - uFade;
     gl_FragColor = vec4(c, 1.0); }`);
 let sceneRT = null;
+const VIEW = { w: innerWidth, h: innerHeight }; // the part of the page the picture fills (all of it, except above the upright control deck)
 function sizePost(force) {
-  const dpr = Math.min(window.devicePixelRatio || 1, QUAL.dpr), w = Math.max(320, Math.round(innerWidth * dpr * POST.scale)), h = Math.max(180, Math.round(innerHeight * dpr * POST.scale));
+  VIEW.w = canvas.clientWidth || innerWidth; VIEW.h = canvas.clientHeight || innerHeight;
+  const dpr = Math.min(window.devicePixelRatio || 1, QUAL.dpr), w = Math.max(PHONE ? 240 : 320, Math.round(VIEW.w * dpr * POST.scale)), h = Math.max(180, Math.round(VIEW.h * dpr * POST.scale));
   if (!force && w === POST.w && h === POST.h) return; POST.w = w; POST.h = h;
-  renderer.setSize(w, h, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(w, h, false); camera.aspect = VIEW.w / VIEW.h; camera.updateProjectionMatrix();
   sceneRT?.dispose(); POST.mips.forEach((m) => m.dispose()); POST.rays?.dispose();
   sceneRT = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: QUAL.msaa, depthBuffer: true });
   POST.mips = []; let mw = w >> 1, mh = h >> 1; for (let i = 0; i < 6 && mh > 8; i++) { POST.mips.push(new THREE.WebGLRenderTarget(mw, mh, { type: THREE.HalfFloatType, depthBuffer: false })); mw >>= 1; mh >>= 1; }

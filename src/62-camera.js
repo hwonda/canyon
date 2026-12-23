@@ -32,5 +32,6 @@ function cinemaCam(dt, tgt = P) {
 function finishCam(dt, time) {
   trauma = Math.max(0, trauma - dt * 1.25); const tr = trauma * trauma + 0.012 * P.ab + 0.02 * GAME.near * smooth(200, 380, P.v) + 0.012 * smooth(5, 9, J.n), n = (k) => Math.sin(time * (31 + k * 7.3) + k * 2) * 0.6 + Math.sin(time * (57 + k * 11.1) + k * 5) * 0.4;
   if (GAME.mode !== 'menu' || trauma > 0) { camera.rotateX(n(1) * tr * 0.045); camera.rotateY(n(2) * tr * 0.045); camera.rotateZ(n(3) * tr * 0.05); }
-  if (Math.abs(camera.fov - CAM.fov) > 0.01) { camera.fov = CAM.fov; camera.updateProjectionMatrix(); } camera.updateMatrixWorld();
+  const vf = camera.aspect < 1.25 ? 2 * Math.atan(Math.tan(CAM.fov * DEG / 2) * Math.min(1.3, 1.25 / camera.aspect)) / DEG : CAM.fov; // a squarish picture keeps the canyon walls in view
+  if (Math.abs(camera.fov - vf) > 0.01) { camera.fov = vf; camera.updateProjectionMatrix(); } camera.updateMatrixWorld();
 }

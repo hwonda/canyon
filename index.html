@@ -2,8 +2,12 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>붉은 협곡</title>
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1b0f09">
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -11,8 +15,8 @@
 <style>:root { --ink: #1b0f09; --paper: #f6f1e7; --dim: rgba(246,241,231,.72); --amber: #ffc45e; --red: #ff5b45; --line: rgba(246,241,231,.22); color-scheme: dark; }
 * { box-sizing: border-box; margin: 0; }
 [hidden] { display: none !important; }
-html, body { height: 100%; overflow: hidden; background: var(--ink); color: var(--paper); font: 500 16px/1.55 'Pretendard Variable', Pretendard, 'Malgun Gothic', sans-serif; word-break: keep-all; -webkit-font-smoothing: antialiased; user-select: none; }
-#c, #hud { position: fixed; inset: 0; width: 100%; height: 100%; display: block; } #hud { pointer-events: none; }
+html, body { height: 100%; overflow: hidden; background: var(--ink); color: var(--paper); font: 500 16px/1.55 'Pretendard Variable', Pretendard, 'Malgun Gothic', sans-serif; word-break: keep-all; -webkit-font-smoothing: antialiased; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; overscroll-behavior: none; }
+#c, #hud { position: fixed; left: 0; top: 0; width: 100%; height: calc(100% - var(--deck, 0px)); display: block; } #hud { pointer-events: none; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; text-align: left; padding: 0; }
 button:focus-visible, input:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
 h1 { font-weight: 800; font-size: clamp(56px, 8.4vw, 132px); line-height: 1; letter-spacing: -.055em; } h2 { font-weight: 750; font-size: clamp(30px, 3.4vw, 46px); line-height: 1.15; letter-spacing: -.035em; }
@@ -22,7 +26,7 @@ h1 { font-weight: 800; font-size: clamp(56px, 8.4vw, 132px); line-height: 1; let
 #title { justify-content: space-between; gap: 28px; } #title header p { margin-top: 18px; max-width: 26em; font-size: clamp(15px, 1.25vw, 19px); color: var(--dim); }
 #modes { display: flex; flex-direction: column; width: min(520px, 100%); margin-top: auto; }
 #modes button { display: grid; grid-template-columns: 1fr auto; column-gap: 18px; padding: 13px 0; border-top: 1px solid var(--line); transition: padding .18s, color .18s; } #modes b { font-size: clamp(21px, 1.9vw, 27px); font-weight: 720; letter-spacing: -.03em; line-height: 1.3; } #modes span { grid-column: 1; font-size: 14.5px; color: var(--dim); } #modes em { grid-row: 1 / 3; grid-column: 2; align-self: center; font: 600 15px 'Saira Semi Condensed', 'Pretendard Variable', sans-serif; color: var(--amber); }
-#modes button:hover, #modes button:focus-visible { padding-left: 16px; color: var(--amber); }
+#modes button:focus-visible { padding-left: 16px; color: var(--amber); } @media (hover: hover) { #modes button:hover { padding-left: 16px; color: var(--amber); } }
 #title footer { display: flex; gap: 26px; } .text { padding: 7px 0; color: var(--dim); font-size: 16px; } .text:hover { color: var(--amber); }
 .dim { background: linear-gradient(78deg, rgba(22,10,5,.9), rgba(22,10,5,.55)); } .col { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; } .col p { color: var(--dim); margin-bottom: 14px; }
 .big { background: var(--amber); color: var(--ink); font-weight: 700; font-size: 18px; padding: 12px 26px; border-radius: 3px; margin: 8px 0; } .big:hover { background: #ffd88f; }
@@ -32,15 +36,41 @@ h1 { font-weight: 800; font-size: clamp(56px, 8.4vw, 132px); line-height: 1; let
 .row { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 54px; border-top: 1px solid var(--line); } .note { color: var(--dim); font-size: 14.5px; padding: 0 0 12px; }
 .seg { display: flex; flex-wrap: wrap; gap: 4px 18px; } .seg button { padding: 6px 0; color: var(--dim); border-bottom: 2px solid transparent; } .seg button[aria-pressed=true] { color: var(--amber); border-color: var(--amber); font-weight: 700; } .seg button:hover { color: var(--paper); }
 input[type=range] { width: 210px; accent-color: var(--amber); } input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--amber); }
-.keys { display: grid; grid-template-columns: auto 1fr; gap: 0 22px; margin-bottom: 14px; } .keys dt, .keys dd { padding: 9px 0; border-top: 1px solid var(--line); font-size: 15px; } .keys dt { white-space: nowrap; } .keys dd { color: var(--dim); } kbd { font: 600 13px 'Saira Semi Condensed', sans-serif; border: 1px solid var(--line); border-radius: 3px; padding: 2px 7px; }
-@media (max-width: 560px) { .keys dt { white-space: normal; } .r-body { flex-direction: column; align-items: flex-start; } input[type=range] { width: 150px; } }
+
+@media (max-width: 560px) { .r-body { flex-direction: column; align-items: flex-start; } input[type=range] { width: 150px; } }
 @media (max-height: 700px) { h1 { font-size: 56px; } #modes button { padding: 8px 0; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+/* keyboard map */
+.panel.wide { width: min(1180px, 100%); } .panel.wide h2:focus { outline: none; }
+:root { --k-drive: var(--amber); --k-act: #ff8573; --k-view: #8fd6f5; --k-sys: #d3cbe6; } .k-drive { --k: var(--k-drive); } .k-act { --k: var(--k-act); } .k-view { --k: var(--k-view); } .k-sys { --k: var(--k-sys); } .t-drive { color: var(--k-drive); } .t-act { color: var(--k-act); } .t-view { color: var(--k-view); } .t-sys { color: var(--k-sys); }
+.kbwrap { display: flex; gap: 22px; align-items: stretch; } .kb { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 5px; } .kr { display: flex; gap: 5px; flex: 1; }
+.key { flex: 1 1 0; min-width: 0; min-height: 58px; padding: 6px 4px 5px 7px; border-radius: 6px; border: 1px solid var(--line); border-bottom-width: 3px; color: rgba(255,255,255,.34); display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; line-height: 1.1; transition: transform .06s; } .key b { font: 600 14px/1 'Saira Semi Condensed', 'Pretendard Variable', sans-serif; } .key span { font-size: 12.5px; font-weight: 750; letter-spacing: -.04em; white-space: nowrap; }
+.key.on { background: var(--k); border-color: color-mix(in srgb, var(--k) 58%, #000); color: var(--ink); } .key.down { transform: translateY(3px); border-bottom-width: 1px; filter: brightness(1.22); background-color: var(--k, rgba(255,255,255,.2)); }
+.kside { width: 214px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; } .mouse { display: grid; grid-template-columns: 1fr 74px 1fr; gap: 4px 8px; } .mouse svg { grid-column: 2; grid-row: 1; width: 74px; } .mouse svg path { fill: var(--k, none); } .mouse svg .body { fill: none; stroke: var(--dim); stroke-width: 2; } .mouse svg rect { fill: var(--ink); stroke: var(--dim); stroke-width: 2; }
+.mouse p { font-size: 13px; line-height: 1.3; } .mouse small { display: block; font-size: 12px; color: var(--dim); } .mouse b { font-weight: 750; } .m-left { grid-column: 1; grid-row: 1; text-align: right; } .m-right { grid-column: 3; grid-row: 1; } .m-move { grid-column: 1 / 4; grid-row: 2; text-align: center; }
+.arrows { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; } .arrows .key { min-height: 52px; }
+.kgroups { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 40px; margin: 28px 0 22px; } .kgroups h3, .pad h3 { font-size: 18px; font-weight: 750; letter-spacing: -.03em; margin-bottom: 6px; } .kgroups dl { display: grid; grid-template-columns: auto 1fr; column-gap: 14px; } .kgroups dt, .kgroups dd { padding: 7px 0; border-top: 1px solid var(--line); font-size: 14.5px; line-height: 1.45; } .kgroups dt { display: flex; flex-wrap: wrap; gap: 4px; align-content: flex-start; max-width: 160px; } .kgroups dd { color: var(--dim); }
+kbd { background: var(--k); color: var(--ink); border-radius: 3px; padding: 2px 7px; font: 700 13px/1.4 'Saira Semi Condensed', 'Pretendard Variable', sans-serif; white-space: nowrap; }
+.pad ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 14.5px; color: var(--dim); } .pad kbd { margin-right: 7px; } #keymap .note { padding: 16px 0 0; }
+@media (max-width: 1020px) { .kbwrap { flex-direction: column; } .kside { width: 100%; flex-direction: row; } .arrows { width: 180px; } }
+@media (max-width: 760px) { .kgroups { grid-template-columns: 1fr; } .key { min-height: 38px; padding: 4px; border-radius: 4px; } .key b { font-size: 11px; } .kb .key span { display: none; } .kb, .kr { gap: 3px; } }
+
+/* touch: control deck */
+#safe { position: fixed; visibility: hidden; pointer-events: none; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+#deck { position: fixed; left: 0; right: 0; bottom: 0; touch-action: none; } #deck.up { background: #2b1812; border-top: 2px solid #4a2c20; }
+.dpad, .tb { position: absolute; } .dpad svg { width: 100%; height: 100%; display: block; overflow: visible; } .dpad .cross { fill: rgba(20,10,6,.42); stroke: var(--k-drive); stroke-width: 1.6; stroke-opacity: .75; } .dpad [data-d] { fill: var(--paper); opacity: .85; } .dpad [data-d].lit { fill: var(--k-drive); opacity: 1; } .dpad .nub { fill: rgba(246,241,231,.16); }
+.tb { border-radius: 50%; display: grid; place-content: center; justify-items: center; line-height: 1.12; letter-spacing: -.04em; white-space: nowrap; background: rgba(20,10,6,.42); border: 1.6px solid color-mix(in srgb, var(--k) 78%, transparent); color: var(--paper); text-shadow: 0 1px 3px rgba(16,8,4,.7); } .tb b { font-weight: 720; } .tb i { font: 600 1.05em/1.1 'Saira Semi Condensed', sans-serif; color: var(--k); } .tb.pill { border-radius: 9px; }
+.tb.down { background: var(--k); color: var(--ink); text-shadow: none; } .tb.down i { color: var(--ink); } .tb.off { opacity: .42; } .tb.hot { background: var(--red); color: #fff; } .tb.hot i { color: #fff; }
+.up .dpad .cross, .demo .dpad .cross { fill: #170c08; stroke: #0d0603; stroke-opacity: 1; stroke-width: 3; } .up .tb, .demo .tb { background: color-mix(in srgb, var(--k) 88%, #000); border-color: color-mix(in srgb, var(--k) 52%, #000); color: var(--ink); text-shadow: none; border-bottom-width: 4px; } .up .tb i, .demo .tb i { color: var(--ink); } .up .tb.down { background: #fff3da; border-bottom-width: 2px; } .up .tb.hot { background: var(--red); color: #fff; } .up .tb.hot i { color: #fff; } .demo .tb i { display: none; }
+.demo { position: relative; background: #2b1812; border-radius: 10px; } .paused .dpad, .paused .tb { visibility: hidden; } .demo .dpad, .demo .tb { visibility: visible; } .touch .panel { background: #1e0f09; } .for-touch { display: none; } .touch .for-touch { display: block; } .touch .for-keys { display: none; } .for-touch .kgroups dt { min-width: 74px; }
+@supports (padding: env(safe-area-inset-top)) { .screen { padding: max(clamp(20px, 5vw, 76px), env(safe-area-inset-top)) max(clamp(20px, 5vw, 76px), env(safe-area-inset-right)) max(clamp(18px, 5vw, 76px), env(safe-area-inset-bottom)) max(clamp(20px, 5vw, 76px), env(safe-area-inset-left)); } .panel { padding-right: max(clamp(22px, 3.4vw, 48px), env(safe-area-inset-right)); } }
+@media (max-width: 560px) and (orientation: portrait) { .screen { background: linear-gradient(180deg, rgba(22,10,5,.66) 0%, rgba(22,10,5,.12) 38%, rgba(22,10,5,.86) 100%); } }
+@media (max-height: 480px) { #title { gap: 10px; padding-block: 16px; } #title h1 { font-size: 40px; } #title header p { margin-top: 6px; font-size: 14px; } #modes { display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; width: min(720px, 100%); } #modes b { font-size: 19px; } #modes span { font-size: 13px; } .col p { margin-bottom: 4px; } #result h2, #pause h2 { font-size: 28px; } #r-rank { font-size: 110px; } #r-rows { font-size: 14.5px; gap: 1px 22px; } #r-rows dd { font-size: 16px; } .r-body { margin: 2px 0 6px; } .big { padding: 9px 22px; margin: 4px 0; } #pause .text, #result .text { padding: 5px 0; } }
 </style>
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
 </head>
 <body>
-<canvas id="c"></canvas><canvas id="hud"></canvas>
+<canvas id="c"></canvas><canvas id="hud"></canvas><i id="safe"></i><div id="deck" hidden aria-label="조작 버튼"></div>
 
 <div id="load"><div class="load-in"><h1>붉은 협곡</h1><p id="load-msg">불러오는 중</p><div class="track"><i id="load-fill"></i></div></div></div>
 
@@ -70,27 +100,14 @@ input[type=range] { width: 210px; accent-color: var(--amber); } input[type=check
   <p class="note" id="diff-note"></p>
   <div class="row"><span>시간대</span><div class="seg" data-opt="time"><button data-v="dusk">해 질 녘</button><button data-v="day">한낮</button></div></div>
   <div class="row"><span>화질</span><div class="seg" data-opt="quality"><button data-v="auto">자동</button><button data-v="low">낮음</button><button data-v="mid">중간</button><button data-v="high">높음</button></div></div>
-  <label class="row"><span>마우스 감도</span><input type="range" data-opt="sens" min="0.3" max="2.5" step="0.05"></label>
+  <label class="row"><span>조종 감도</span><input type="range" data-opt="sens" min="0.3" max="2.5" step="0.05"></label>
   <label class="row"><span>상하 반전</span><input type="checkbox" data-opt="invert"></label>
   <label class="row"><span>전체 음량</span><input type="range" data-opt="vol" min="0" max="1" step="0.02"></label>
   <label class="row"><span>음악</span><input type="range" data-opt="music" min="0" max="1" step="0.02"></label>
   <button class="big" data-close>닫기</button></div></section>
 
-<section id="help" class="sheet" hidden><div class="panel"><h2>조작법</h2>
-  <dl class="keys">
-    <dt>마우스</dt><dd>노란 원을 움직이면 기체가 따라갑니다</dd>
-    <dt><kbd>A</kbd> <kbd>D</kbd> <kbd>W</kbd> <kbd>S</kbd></dt><dd>선회, 기수 내리기, 기수 올리기 (방향키도 같음)</dd>
-    <dt>왼쪽 버튼, <kbd>Space</kbd></dt><dd>기총</dd>
-    <dt>오른쪽 버튼, <kbd>F</kbd></dt><dd>미사일. 표적 테두리가 붉어지면 유도됩니다</dd>
-    <dt><kbd>G</kbd></dt><dd>폭탄. 하늘색 원에 떨어집니다</dd>
-    <dt><kbd>X</kbd></dt><dd>플레어. 날아오는 미사일을 속입니다</dd>
-    <dt><kbd>Shift</kbd></dt><dd>애프터버너. 벽과 지면 가까이 날면 빨리 찹니다</dd>
-    <dt><kbd>Q</kbd></dt><dd>감속. 급선회하거나 적을 앞으로 보낼 때</dd>
-    <dt><kbd>R</kbd></dt><dd>표적 바꾸기</dd>
-    <dt><kbd>C</kbd> <kbd>B</kbd></dt><dd>시점 바꾸기, 뒤 보기</dd>
-    <dt><kbd>Esc</kbd> <kbd>M</kbd></dt><dd>일시 정지, 소리 끄기</dd>
-    <dt>게임패드</dt><dd>왼쪽 스틱 조종, RT 기총, A 미사일, B 폭탄, X 플레어, LB 감속, RB 애프터버너</dd>
-  </dl><button class="big" data-close>닫기</button></div></section>
+<section id="help" class="sheet" hidden><div class="panel wide"><h2 tabindex="-1">조작법</h2>
+  <div id="keymap"></div><button class="big" data-close>닫기</button></div></section>
 
 <noscript>이 게임은 자바스크립트가 필요합니다.</noscript>
 <script src="assets/gfx.js"></script>
@@ -110,6 +127,7 @@ const rnd = (a = 1, b) => (b === undefined ? Math.random() * a : a + Math.random
 const seeded = (s) => () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646;
 const nextFrame = () => new Promise((r) => { const c = new MessageChannel(); c.port1.onmessage = () => r(); c.port2.postMessage(0); });
 const QS = new URLSearchParams(location.search);
+const PHONE = matchMedia('(pointer: coarse)').matches || QS.has('touch'); // smaller terrain map and render presets
 const loadMsg = (t, p) => { if (!$('load-msg')) return; $('load-msg').textContent = t; $('load-fill').style.transform = `scaleX(${p})`; };
 
 // ---------------------------------------------------------------- saved options and records
@@ -128,7 +146,8 @@ renderer.toneMapping = THREE.NoToneMapping;           // the final pass does exp
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.autoClear = false;
 const gl = renderer.getContext();
-gl.getExtension('OES_texture_float_linear'); gl.getExtension('EXT_color_buffer_float');
+// phones: many GPUs (iPhone, Mali) cannot filter 32-bit float textures, so heights fall back to 16-bit and the route field is filtered in the shader
+const FLIN = !!gl.getExtension('OES_texture_float_linear') && !QS.has('nolin'), FRT = !!gl.getExtension('EXT_color_buffer_float');
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 1.2, 70000);
@@ -156,6 +175,8 @@ const ATMO = {
   uJetSh: { value: null }, uJetShM: { value: new THREE.Matrix4() },
 };
 const GLSL_NOISE = `
+${FLIN ? '#define texF(t, u) texture2D(t, u)' : `vec4 texF(highp sampler2D t, vec2 u){ vec2 s = vec2(textureSize(t, 0)), p = u*s - 0.5, f = fract(p); ivec2 i = ivec2(floor(p)), m = ivec2(s) - 1, z = ivec2(0);
+  return mix(mix(texelFetch(t, clamp(i, z, m), 0), texelFetch(t, clamp(i + ivec2(1, 0), z, m), 0), f.x), mix(texelFetch(t, clamp(i + ivec2(0, 1), z, m), 0), texelFetch(t, clamp(i + ivec2(1, 1), z, m), 0), f.x), f.y); }`}
 float h21(vec2 p){ vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 vec2 h22(vec2 p){ vec3 q = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973)); q += dot(q, q.yzx + 33.33); return fract((q.xx + q.yz) * q.zy); }
 float gn(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f*f*f*(f*(f*6.0-15.0)+10.0);
@@ -259,10 +280,10 @@ const BUTTES = (() => {
 })();
 
 // =============================================================== HEIGHTFIELD (generated on the GPU, read back for collision)
-const NM = 4096, CELL = HALF * 2 / NM, FARH = 40960, NF = 2048;
+const NM = PHONE ? 3072 : 4096, CELL = HALF * 2 / NM, FARH = 40960, NF = 2048;
 const HGLSL = `
 uniform sampler2D tField; uniform vec4 uButte[${BUTTES.length}]; uniform vec4 uPad;
-vec4 pf(vec2 p){ vec2 c = clamp(p, vec2(-${HALF - 20}.0), vec2(${HALF - 20}.0)); vec4 f = texture2D(tField, c/${HALF * 2}.0 + 0.5); f.x += length(p - c); return f; }
+vec4 pf(vec2 p){ vec2 c = clamp(p, vec2(-${HALF - 20}.0), vec2(${HALF - 20}.0)); vec4 f = texF(tField, c/${HALF * 2}.0 + 0.5); f.x += length(p - c); return f; }
 // hard caprock over soft slopes: each layer is a bench followed by a cliff, at the same elevation everywhere
 float strata(float b){
   float L[9]; L[0]=14.0; L[1]=78.0; L[2]=176.0; L[3]=262.0; L[4]=352.0; L[5]=452.0; L[6]=560.0; L[7]=690.0; L[8]=860.0;
@@ -321,7 +342,7 @@ async function buildHeight() {
   const step = 6, n = Math.floor((path.n - 1) / step) + 1, d = new Float32Array(n * 4);
   for (let i = 0; i < n; i++) { const k = Math.min(path.n - 1, i * step); d.set([path.X[k], path.Z[k], k * DS, path.W[k]], i * 4); }
   const seg = new THREE.DataTexture(d, n, 1, THREE.RGBAFormat, THREE.FloatType); seg.needsUpdate = true;
-  const NFD = 1024, frt = new THREE.WebGLRenderTarget(NFD, NFD, { type: THREE.FloatType, magFilter: THREE.LinearFilter, minFilter: THREE.LinearFilter, depthBuffer: false });
+  const NFD = 1024, frt = new THREE.WebGLRenderTarget(NFD, NFD, { type: THREE.FloatType, magFilter: FLIN ? THREE.LinearFilter : THREE.NearestFilter, minFilter: FLIN ? THREE.LinearFilter : THREE.NearestFilter, depthBuffer: false });
   const fm = fsMat({ tSeg: { value: seg } }, `precision highp float; varying vec2 vUv; uniform sampler2D tSeg;
     void main(){ vec2 p = (vUv - 0.5)*${HALF * 2}.0; float best = 1e12; vec4 o = vec4(0.0); vec4 a = texelFetch(tSeg, ivec2(0,0), 0);
       for (int i = 1; i < ${n}; i++) { vec4 b = texelFetch(tSeg, ivec2(i,0), 0); vec2 ab = b.xy - a.xy, ap = p - a.xy; float t = clamp(dot(ap, ab)/dot(ab, ab), 0.0, 1.0); vec2 q = ap - ab*t; float dd = dot(q, q);
@@ -349,7 +370,8 @@ async function buildHeight() {
   };
   await grab(HM.h, NM, CELL, HALF, '협곡 지형 생성', 0.15, 0.4); await grab(HM.far, NF, FARH * 2 / NF, FARH, '먼 산맥 생성', 0.4, 0.45);
   hrt.dispose(); seg.dispose();
-  const ft = (a, N) => { const t = new THREE.DataTexture(a, N, N, THREE.RedFormat, THREE.FloatType); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t; };
+  const half = (a) => { const o = new Uint16Array(a.length); for (let i = 0; i < a.length; i++) o[i] = THREE.DataUtils.toHalfFloat(a[i]); return o; };
+  const ft = (a, N) => { const t = new THREE.DataTexture(FLIN ? a : half(a), N, N, THREE.RedFormat, FLIN ? THREE.FloatType : THREE.HalfFloatType); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t; };
   HM.tex = WU.tHeight.value = ft(HM.h, NM); HM.farTex = WU.tFar.value = ft(HM.far, NF);
   const brt = (N) => new THREE.WebGLRenderTarget(N, N, { depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, anisotropy: 8 });
   HM.bake = brt(NM); HM.farBake = brt(NF); WU.tBake.value = HM.bake.texture; WU.tFarBake.value = HM.farBake.texture;
@@ -456,7 +478,7 @@ function buildTerrain() {
     fragmentShader: `precision highp float; varying vec3 vW; ${GLSL_NOISE} ${GLSL_MAP} ${GLSL_ATMO} ${GLSL_ROCK}
       void main(){ float w = edgeW(vW.xz); vec4 b = texture2D(tBake, vW.xz/${HALF * 2}.0+0.5); if (w > 0.0) b = mix(b, texture2D(tFarBake, vW.xz/${FARH * 2}.0+0.5), w);
         vec2 q = b.xy*2.0-1.0; vec3 N = vec3(q.x, sqrt(max(0.0025, 1.0-dot(q, q))), q.y);
-        float moist = 0.0; if (vW.y < 34.0) { vec4 f = texture2D(tField, vW.xz/${HALF * 2}.0+0.5); moist = (1.0 - smoothstep(3.0, 15.0 + 9.0*vn(vW.xz*0.02), vW.y))*smoothstep(0.9, 1.6, vW.y)*(1.0-smoothstep(60.0, 200.0, f.x - f.z))*0.85; }
+        float moist = 0.0; if (vW.y < 34.0) { vec4 f = texF(tField, vW.xz/${HALF * 2}.0+0.5); moist = (1.0 - smoothstep(3.0, 15.0 + 9.0*vn(vW.xz*0.02), vW.y))*smoothstep(0.9, 1.6, vW.y)*(1.0-smoothstep(60.0, 200.0, f.x - f.z))*0.85; }
         vec3 alb, n; rock(vW, normalize(N), moist, alb, n);
         if (vW.y < 2.2) alb *= mix(0.42, 1.0, smoothstep(-0.4, 2.2, vW.y));       // wet bank
         float ao = b.w*b.w*0.35 + b.w*0.65; float vis = b.z*cloudSh(vW.xz)*jetShadow(vW);
@@ -519,7 +541,7 @@ function buildWater() {
     vertexShader: 'varying vec3 vW; void main(){ vW = vec3(position.x, 0.0, position.z); gl_Position = projectionMatrix*viewMatrix*vec4(vW, 1.0); }',
     fragmentShader: `precision highp float; varying vec3 vW; ${GLSL_NOISE} ${GLSL_MAP} ${GLSL_ATMO} ${GLSL_SKY} ${GLSL_ROCK}
       void main(){ float h = hMap(vW.xz); if (h > 0.6) discard; float depth = max(0.0, -h); float dist = length(vW - cameraPosition);
-        vec4 f = texture2D(tField, vW.xz/${HALF * 2}.0+0.5); vec4 bk = texture2D(tBake, vW.xz/${HALF * 2}.0+0.5);
+        vec4 f = texF(tField, vW.xz/${HALF * 2}.0+0.5); vec4 bk = texture2D(tBake, vW.xz/${HALF * 2}.0+0.5);
         vec2 p = vW.xz; float t = uTime; float fade = 1.0/(1.0 + dist*0.004);
         vec2 g = vec2(gn(p*0.09 + t*0.35), gn(p*0.09 + 9.0 - t*0.3))*0.045 + vec2(gn(p*0.42 + t*0.9), gn(p*0.42 + 5.0 + t*0.8))*0.07*fade + vec2(gn(p*1.7 - t*1.6), gn(p*1.7 + 3.0 + t*1.7))*0.07*fade*fade;
         vec3 n = normalize(vec3(g.x, 1.0, g.y)); vec3 V = normalize(cameraPosition - vW); vec3 R = reflect(-V, n); R.y = abs(R.y) + 0.004; R = normalize(R);
@@ -635,10 +657,12 @@ const FINAL = fsMat({ t: { value: null }, tB: { value: null }, tR: { value: null
     c = pow(max(c, 0.0), vec3(1.0/2.2)); c += (h(gl_FragCoord.xy + fract(uTime*7.13)*100.0) - 0.5)*0.022; c *= 1.0 - uFade;
     gl_FragColor = vec4(c, 1.0); }`);
 let sceneRT = null;
+const VIEW = { w: innerWidth, h: innerHeight }; // the part of the page the picture fills (all of it, except above the upright control deck)
 function sizePost(force) {
-  const dpr = Math.min(window.devicePixelRatio || 1, QUAL.dpr), w = Math.max(320, Math.round(innerWidth * dpr * POST.scale)), h = Math.max(180, Math.round(innerHeight * dpr * POST.scale));
+  VIEW.w = canvas.clientWidth || innerWidth; VIEW.h = canvas.clientHeight || innerHeight;
+  const dpr = Math.min(window.devicePixelRatio || 1, QUAL.dpr), w = Math.max(PHONE ? 240 : 320, Math.round(VIEW.w * dpr * POST.scale)), h = Math.max(180, Math.round(VIEW.h * dpr * POST.scale));
   if (!force && w === POST.w && h === POST.h) return; POST.w = w; POST.h = h;
-  renderer.setSize(w, h, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(w, h, false); camera.aspect = VIEW.w / VIEW.h; camera.updateProjectionMatrix();
   sceneRT?.dispose(); POST.mips.forEach((m) => m.dispose()); POST.rays?.dispose();
   sceneRT = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: QUAL.msaa, depthBuffer: true });
   POST.mips = []; let mw = w >> 1, mh = h >> 1; for (let i = 0; i < 6 && mh > 8; i++) { POST.mips.push(new THREE.WebGLRenderTarget(mw, mh, { type: THREE.HalfFloatType, depthBuffer: false })); mw >>= 1; mh >>= 1; }
@@ -2160,7 +2184,7 @@ const segDist = (a, b, p) => { const abx = b.x - a.x, aby = b.y - a.y, abz = b.z
 const rotToward = (d, g, a) => { const c = clamp(d.dot(g), -1, 1), an = Math.acos(c); if (an < 1e-4) return d; if (an <= a) return d.copy(g); T4.crossVectors(d, g); if (T4.lengthSq() < 1e-8) T4.set(0, 1, 0); T4.normalize(); return d.applyAxisAngle(T4, a).normalize(); };
 
 // ---------------------------------------------------------------- messages and score
-const radio = (who, txt, dur) => { if (GAME.mode === 'menu') return; GAME.radio.push({ who, txt, dur: dur || 2.2 + txt.length * 0.085, t: 0 }); if (GAME.radio.length > 4) GAME.radio.splice(1, GAME.radio.length - 4); };
+const radio = (who, txt, dur) => { if (GAME.mode === 'menu') return; if (TOUCH.on) txt = txt.replace(/\([GX]\)/, ''); GAME.radio.push({ who, txt, dur: dur || 2.2 + txt.length * 0.085, t: 0 }); if (GAME.radio.length > 4) GAME.radio.splice(1, GAME.radio.length - 4); };
 const feed = (txt, pts = 0, col = '#fff') => { GAME.feed.unshift({ txt, pts, col, t: 0 }); if (GAME.feed.length > 6) GAME.feed.pop(); };
 function addScore(pts, txt, chain = true, col) { if (GAME.over) return; if (chain) { GAME.combo = Math.min(10, GAME.combo + 1); GAME.comboT = 7; GAME.best = Math.max(GAME.best, GAME.combo); } const m = chain ? 1 + (GAME.combo - 1) * 0.25 : 1, v = Math.round(pts * m * GAME.D.mult / 10) * 10; GAME.score += v; feed(txt + (chain && GAME.combo > 1 ? `  ×${m.toFixed(2).replace(/0$/, '')}` : ''), v, col); }
 
@@ -2182,7 +2206,7 @@ function steer(dt) { // desired body rates from the mouse aim point or from the 
     p = clamp(e * 5.5, -4.4, 4.4); q = clamp(Math.atan2(l.y, Math.max(l.x, 0.05)) * 5.2, -qm * 0.75, qm * 1.1); r = clamp(-Math.atan2(l.z, Math.max(l.x, 0.05)) * 1.6, -0.3, 0.3);
   }
   // recovery assist: lean away from rock that the flight path is about to meet
-  const A = GAME.D.assist; if (A > 0 && !P.dead) for (const t of [0.45, 0.9, 1.4]) { T2.copy(P.pos).addScaledVector(P.vel, t); const c = T2.y - Math.max(0, sampleH(T2.x, T2.z)); if (c < 15) { normalAt(T2.x, T2.z, T3); T3.y = Math.max(T3.y, 0.25); const w = T4.crossVectors(P.fwd, T3).multiplyScalar(A * clamp((15 - c) / 40, 0.1, 1) * (1.15 - t * 0.45)).applyQuaternion(QA.copy(P.quat).invert()); q += w.z * 1.2; r += w.y * 0.6; if (IN.mouse && !kb) P.aim.addScaledVector(T3, 0.35 * A * dt).normalize(); break; } }
+  const A = GAME.D.assist * (TOUCH.on ? 1.6 : 1); if (A > 0 && !P.dead) for (const t of [0.45, 0.9, 1.4]) { T2.copy(P.pos).addScaledVector(P.vel, t); const c = T2.y - Math.max(0, sampleH(T2.x, T2.z)); if (c < 15) { normalAt(T2.x, T2.z, T3); T3.y = Math.max(T3.y, 0.25); const w = T4.crossVectors(P.fwd, T3).multiplyScalar(A * clamp((15 - c) / 40, 0.1, 1) * (1.15 - t * 0.45)).applyQuaternion(QA.copy(P.quat).invert()); q += w.z * 1.2; r += w.y * 0.6; if (IN.mouse && !kb) P.aim.addScaledVector(T3, 0.35 * A * dt).normalize(); break; } }
   P.p = damp(P.p, p, 9, dt); P.q = damp(P.q, q, 7, dt); P.r = damp(P.r, r, 6, dt);
 }
 // hands-off flight along the river until the player first steers (start of a run, and after a respawn)
@@ -2232,7 +2256,7 @@ function stepWeapons(dt) {
   if (firing) { P.heat += 0.20 * dt; if (P.heat >= 1) { P.jam = true; SND.beep(220, 0.25, 0.1); }
     while (P.gunT <= 0) { P.gunT += 0.026; const o = T1.copy(P.pos).addScaledVector(P.fwd, 8.5).addScaledVector(P.up, 0.6); const d = T2.copy(P.fwd);
       // slight pull of the stream toward the lead point of whatever sits near the gun line
-      let be = null, ba = 0.052 * GAME.D.magnet; for (const e of E) { if (e.dead || e.noAim) continue; leadPoint(e, o, BSPD + P.v, T3).sub(o); const L = T3.length(); if (L > 1900) continue; const a = Math.acos(clamp(T3.dot(P.fwd) / L, -1, 1)); if (a < ba) { ba = a; be = T3.clone().divideScalar(L); } } if (be) d.lerp(be, 0.8).normalize();
+      let be = null, ba = 0.052 * GAME.D.magnet * (TOUCH.on ? 1.7 : 1); for (const e of E) { if (e.dead || e.noAim) continue; leadPoint(e, o, BSPD + P.v, T3).sub(o); const L = T3.length(); if (L > 1900) continue; const a = Math.acos(clamp(T3.dot(P.fwd) / L, -1, 1)); if (a < ba) { ba = a; be = T3.clone().divideScalar(L); } } if (be) d.lerp(be, 0.8).normalize();
       d.x += rnd(-1, 1) * 0.0035; d.y += rnd(-1, 1) * 0.0035; d.z += rnd(-1, 1) * 0.0035; fireBullet(o, d, BSPD + P.v, true, 5.5); GAME.shots++; shake(0.012);
       if (Math.random() < 0.3) PT.add(o.x, o.y, o.z, P.vel.x * 0.9, P.vel.y * 0.9 + 2, P.vel.z * 0.9, 0.25, 0.4, 1.6, 0.5, 0.48, 0.45, 0.35, 0.5, 0.5); }
     flashGun = 1; } else P.gunT = Math.max(P.gunT, 0);
@@ -2373,7 +2397,8 @@ function cinemaCam(dt, tgt = P) {
 function finishCam(dt, time) {
   trauma = Math.max(0, trauma - dt * 1.25); const tr = trauma * trauma + 0.012 * P.ab + 0.02 * GAME.near * smooth(200, 380, P.v) + 0.012 * smooth(5, 9, J.n), n = (k) => Math.sin(time * (31 + k * 7.3) + k * 2) * 0.6 + Math.sin(time * (57 + k * 11.1) + k * 5) * 0.4;
   if (GAME.mode !== 'menu' || trauma > 0) { camera.rotateX(n(1) * tr * 0.045); camera.rotateY(n(2) * tr * 0.045); camera.rotateZ(n(3) * tr * 0.05); }
-  if (Math.abs(camera.fov - CAM.fov) > 0.01) { camera.fov = CAM.fov; camera.updateProjectionMatrix(); } camera.updateMatrixWorld();
+  const vf = camera.aspect < 1.25 ? 2 * Math.atan(Math.tan(CAM.fov * DEG / 2) * Math.min(1.3, 1.25 / camera.aspect)) / DEG : CAM.fov; // a squarish picture keeps the canyon walls in view
+  if (Math.abs(camera.fov - vf) > 0.01) { camera.fov = vf; camera.updateProjectionMatrix(); } camera.updateMatrixWorld();
 }
 
 // ##### 65-modes.js
@@ -2482,11 +2507,14 @@ const fmtT = (s, d = 0) => (s = d ? s : Math.floor(s)) >= 0 && `${Math.floor(s /
 // =============================================================== HUD (2D canvas over the scene)
 const hc = $('hud'), hx = hc.getContext('2d'); let HW = 0, HH = 0, HS = 1;
 const FN = "600 {s}px 'Saira Semi Condensed', 'Pretendard Variable', Pretendard, sans-serif", COL = { w: '#f6f1e7', a: '#ffc45e', r: '#ff5b45', d: '#d8cdbc', c: '#9fe3ff' };
-function sizeHud() { const d = Math.min(devicePixelRatio || 1, 2); HW = innerWidth; HH = innerHeight; HS = clamp(Math.min(HW / 1500, HH / 820), 0.72, 1.5); hc.width = HW * d; hc.height = HH * d; hx.setTransform(d, 0, 0, d, 0, 0); }
+function sizeHud() { const d = Math.min(devicePixelRatio || 1, 2); HW = VIEW.w; HH = VIEW.h; HS = TOUCH.on ? clamp(Math.min(HW, HH) / 400, 0.84, 1.35) : clamp(Math.min(HW / 1500, HH / 820), 0.72, 1.5); hc.width = HW * d; hc.height = HH * d; hx.setTransform(d, 0, 0, d, 0, 0); }
 const txt = (s, x, y, sz = 16, col = COL.w, al = 'left', a = 1) => { hx.font = FN.replace('{s}', Math.round(sz * HS)); hx.textAlign = al; hx.globalAlpha = a; hx.lineWidth = 3.2 * HS; hx.lineJoin = 'round'; hx.strokeStyle = 'rgba(16,8,4,.55)'; hx.strokeText(s, x, y); hx.fillStyle = col; hx.fillText(s, x, y); hx.globalAlpha = 1; };
 const ln = (pts, col = COL.w, w = 1.6, a = 1) => { hx.globalAlpha = a; hx.lineCap = 'round'; for (const [c, k] of [['rgba(16,8,4,.45)', w + 2], [col, w]]) { hx.strokeStyle = c; hx.lineWidth = k * HS; hx.beginPath(); pts.forEach(([x, y], i) => (i ? hx.lineTo(x, y) : hx.moveTo(x, y))); hx.stroke(); } hx.globalAlpha = 1; };
 const arc = (x, y, r, a0, a1, col = COL.w, w = 1.6, a = 1) => { hx.globalAlpha = a; for (const [c, k] of [['rgba(16,8,4,.45)', w + 2], [col, w]]) { hx.strokeStyle = c; hx.lineWidth = k * HS; hx.beginPath(); hx.arc(x, y, r, a0, a1); hx.stroke(); } hx.globalAlpha = 1; };
 const bar = (x, y, w, h, v, col, bg = 'rgba(16,8,4,.5)') => { hx.fillStyle = bg; hx.fillRect(x, y, w, h); hx.fillStyle = col; hx.fillRect(x, y, w * clamp(v), h); };
+// breaks a line of text at spaces to fit a width, at the size it will be drawn
+const wrap = (s, sz, w) => { hx.font = FN.replace('{s}', Math.round(sz * HS)); const o = ['']; for (const q of s.split(' ')) { const l = o[o.length - 1], t = l ? l + ' ' + q : q; if (l && hx.measureText(t).width > w) o.push(q); else o[o.length - 1] = t; } return o; };
+const wrapEven = (s, sz, w) => { const a = wrap(s, sz, w); if (a.length < 2) return a; for (let k = 0.55; k < 1; k += 0.05) { const b = wrap(s, sz, w * k); if (b.length === a.length) return b; } return a; }; // no single word left on the last line
 const pj = V3(), scr = (p, y = 0) => { pj.set(p.x, p.y + y, p.z).applyMatrix4(camera.matrixWorldInverse); const b = pj.z > -0.5; pj.applyMatrix4(camera.projectionMatrix); return { x: (pj.x * 0.5 + 0.5) * HW, y: (0.5 - pj.y * 0.5) * HH, b }; };
 let mapC = null;
 function buildMap() { const N = 1024; mapC = document.createElement('canvas'); mapC.width = mapC.height = N; const x = mapC.getContext('2d'), im = x.createImageData(N, N), st = NM / N; for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const k = (j * st | 0) * NM + (i * st | 0), h = HM.h[k], e = HM.h[Math.min(k + 8, NM * NM - 1)], s = clamp(0.5 + (h - e) / 90, 0, 1), o = (j * N + i) * 4; let r, g, b, a = 215; if (h < 0) { r = 96; g = 168; b = 196; } else if (h < 32) { r = 226; g = 178; b = 118; a = 200; } else { const t = clamp(h / 600); r = lerp(74, 128, t) * (0.5 + s); g = lerp(38, 74, t) * (0.5 + s); b = lerp(26, 50, t) * (0.5 + s); } im.data[o] = r; im.data[o + 1] = g; im.data[o + 2] = b; im.data[o + 3] = a; } x.putImageData(im, 0, 0); }
@@ -2518,37 +2546,160 @@ function drawHud(dt) {
     if (GAME.mode === 'race' && GATES[GAME.gate]) { const q = scr(GATES[GAME.gate].p); if (!q.b) txt(`${Math.round(GATES[GAME.gate].p.distanceTo(P.pos))} m`, q.x, q.y + 5 * S, 15, COL.a, 'center'); }
   }
   // speed and height either side of the sight
-  const gx = ck ? HW * 0.31 : HW * 0.27; if (!P.dead) { txt(String(Math.round(P.v * 3.6)), cx - gx, cy + 8 * S, 34, COL.w, 'right'); txt('km/h', cx - gx + 6 * S, cy + 8 * S, 13, COL.d); const alt = Math.max(0, Math.round(P.agl || 0)); txt(String(alt), cx + gx, cy + 8 * S, 34, alt < 30 ? COL.a : COL.w, 'left'); hx.font = FN.replace('{s}', Math.round(34 * S)); txt('m', cx + gx + hx.measureText(String(alt)).width + 5 * S, cy + 8 * S, 13, COL.d); txt(`${J.n.toFixed(1)} G`, cx - gx, cy + 30 * S, 14, J.n > 7 ? COL.a : COL.d, 'right'); }
-  if (GAME.near > 0.25) { txt('초저공  충전 중', cx + gx, cy + 30 * S, 14, COL.a, 'left', GAME.near); }
-  // left bottom: radar, hull, burner
-  const R = 88 * S, rx = m + R, ry = HH - m - R; drawRadar(rx, ry, R); const bx0 = rx + R + 20 * S, bw = 188 * S; txt('기체', bx0, ry + 22 * S, 14, COL.d); txt(`${Math.ceil(clamp(P.hp, 0, 100))}`, bx0 + bw, ry + 22 * S, 19, P.hp < 30 ? COL.r : COL.w, 'right'); bar(bx0, ry + 29 * S, bw, 7 * S, P.hp / 100, P.hp < 30 ? COL.r : COL.w); txt('애프터버너', bx0, ry + 60 * S, 14, COL.d); bar(bx0, ry + 67 * S, bw, 7 * S, P.boost / 100, P.lockout ? COL.r : COL.a); if (GAME.near > 0.3) { hx.fillStyle = 'rgba(255,255,255,.8)'; hx.fillRect(bx0 + bw * P.boost / 100 - 3, ry + 65 * S, 3, 11 * S); }
+  const tc = TOUCH.on, up = tc && TOUCH.up, I = TOUCH.ins, mt = tc ? I.t + 12 * S : m, ml = tc ? (up ? 0 : I.l) + 14 * S : m, mr = tc ? (up ? 0 : I.r) + 14 * S : m;
+  const gx = up ? HW * 0.5 - 14 * S : tc ? Math.min(HW * 0.245, cx - I.l - 142 * TOUCH.u - 75 * S) : ck ? HW * 0.31 : HW * 0.27, sy = up ? HH - 34 * S : cy + (tc && HW < HH * 1.9 ? -26 : 8) * S; if (up && !P.dead) { const al = String(Math.max(0, Math.round(P.agl || 0))), v = String(Math.round(P.v * 3.6)); txt(v, ml, sy, 30); hx.font = FN.replace('{s}', Math.round(30 * S)); const vw = hx.measureText(v).width; txt('km/h', ml + vw + 5 * S, sy, 13, COL.d); txt(`${J.n.toFixed(1)} G`, ml, sy + 20 * S, 14, J.n > 7 ? COL.a : COL.d); txt('m', HW - mr, sy, 13, COL.d, 'right'); txt(al, HW - mr - 15 * S, sy, 30, +al < 30 ? COL.a : COL.w, 'right'); }
+  else if (!P.dead) { txt(String(Math.round(P.v * 3.6)), cx - gx, sy, 34, COL.w, 'right'); txt('km/h', cx - gx + 6 * S, sy, 13, COL.d); const alt = Math.max(0, Math.round(P.agl || 0)); txt(String(alt), cx + gx, sy, 34, alt < 30 ? COL.a : COL.w, 'left'); hx.font = FN.replace('{s}', Math.round(34 * S)); txt('m', cx + gx + hx.measureText(String(alt)).width + 5 * S, sy, 13, COL.d); txt(`${J.n.toFixed(1)} G`, cx - gx, sy + 22 * S, 14, J.n > 7 ? COL.a : COL.d, 'right'); }
+  if (GAME.near > 0.25) { txt('초저공  충전 중', cx + gx, sy + 21 * S, 14, COL.a, up ? 'right' : 'left', GAME.near); }
+  // radar, hull, burner: bottom left, or top left when the thumbs need the bottom
+  const R = (tc ? 36 : 88) * S, rx = ml + R, ry = tc ? mt + R : HH - m - R; drawRadar(rx, ry, R); const bx0 = rx + R + (tc ? 12 : 20) * S, bw = (tc ? 96 : 188) * S;
+  if (tc) { const b = (n, y, v, c) => { txt(n, bx0, y, 12.5, COL.d); bar(bx0, y + 6 * S, bw, 5 * S, v, c); }; b('기체', ry - 20 * S, P.hp / 100, P.hp < 30 ? COL.r : COL.w); b('애프터버너', ry + 14 * S, P.boost / 100, P.lockout ? COL.r : COL.a); } else {
+  txt('기체', bx0, ry + 22 * S, 14, COL.d); txt(`${Math.ceil(clamp(P.hp, 0, 100))}`, bx0 + bw, ry + 22 * S, 19, P.hp < 30 ? COL.r : COL.w, 'right'); bar(bx0, ry + 29 * S, bw, 7 * S, P.hp / 100, P.hp < 30 ? COL.r : COL.w); txt('애프터버너', bx0, ry + 60 * S, 14, COL.d); bar(bx0, ry + 67 * S, bw, 7 * S, P.boost / 100, P.lockout ? COL.r : COL.a); if (GAME.near > 0.3) { hx.fillStyle = 'rgba(255,255,255,.8)'; hx.fillRect(bx0 + bw * P.boost / 100 - 3, ry + 65 * S, 3, 11 * S); } }
   // right bottom: stores
-  if (GAME.mode !== 'race') { const x1 = HW - m; let y = HH - m - 6 * S; const row = (k, name, n, max, r, col) => { txt(name, x1 - 132 * S, y, 16, n ? COL.w : COL.d, 'right'); txt(k, x1 - 212 * S, y, 13, COL.d, 'right'); for (let i = 0; i < max; i++) { const w = (max > 3 ? 14 : 30) * S, x = x1 - (max - i) * (w + 5 * S); bar(x, y - 11 * S, w, 10 * S, i < n ? 1 : i === n ? r : 0, i < n ? col : 'rgba(246,241,231,.4)'); } y -= 29 * S; }; row('X', '플레어', P.flare, 3, P.flareT / 9, COL.c); row('G', '폭탄', P.bomb, 2, P.bombT / 11, COL.w); row('F', '미사일', P.msl, 6, P.mslT / 3.6, lockP >= 1 && lockT ? COL.r : COL.w); }
-  // top: score and chain left, objective centre
-  if (GAME.mode === 'race') { const T = GAME.t + GAME.miss * 2; txt(GAME.count > 0 ? '0:00.00' : fmtT(T, 2), cx, m + 22 * S, 38, COL.w, 'center'); txt(`관문 ${GAME.gate} / ${GATES.length}`, cx, m + 46 * S, 16, COL.a, 'center'); if (OPT.best.race) txt(`최고 ${fmtT(OPT.best.race, 2)}`, cx, m + 67 * S, 14, COL.d, 'center'); if (GAME.count > 0) txt(String(Math.ceil(GAME.count)), cx, HH * 0.34, 110, COL.a, 'center'); }
-  else { if (GAME.mode !== 'free') { txt(GAME.score.toLocaleString(), m, m + 22 * S, 36); if (GAME.combo > 1) { const mu = 1 + (GAME.combo - 1) * 0.25; txt(`연쇄 ${GAME.combo}  ×${mu.toFixed(2)}`, m, m + 47 * S, 18, COL.a); bar(m, m + 55 * S, 130 * S, 3.5 * S, GAME.comboT / 7, COL.a); } }
-    txt(GAME.objective, cx, m + 12 * S, 17, COL.w, 'center'); if (GAME.mode === 'strike' && !GAME.boss?.dead) { const D = Math.max(0, CS[19] - GAME.sMax), w = 260 * S; bar(cx - w / 2, m + 22 * S, w, 3 * S, GAME.sMax / CS[19], COL.a); if (D > 0) txt(`벙커까지 ${km(D)} km`, cx, m + 43 * S, 14, COL.d, 'center'); } if (GAME.mode === 'survive' && GAME.wave) txt(`${GAME.wave}차 공격  남은 적 ${E.filter((e) => !e.dead).length}`, cx, m + 36 * S, 15, COL.a, 'center'); txt(fmtT(GAME.t), HW - m, m + 16 * S, 22, COL.w, 'right'); }
-  if (GAME.sectT > 0) txt(GAME.sect, cx, HH * 0.24, 34, COL.w, 'center', clamp(GAME.sectT, 0, 1) * clamp((4 - GAME.sectT) * 2, 0, 1));
+  if (GAME.mode !== 'race' && !tc) { const x1 = HW - m; let y = HH - m - 6 * S; const row = (k, name, n, max, r, col) => { txt(name, x1 - 132 * S, y, 16, n ? COL.w : COL.d, 'right'); txt(k, x1 - 212 * S, y, 13, COL.d, 'right'); for (let i = 0; i < max; i++) { const w = (max > 3 ? 14 : 30) * S, x = x1 - (max - i) * (w + 5 * S); bar(x, y - 11 * S, w, 10 * S, i < n ? 1 : i === n ? r : 0, i < n ? col : 'rgba(246,241,231,.4)'); } y -= 29 * S; }; row('X', '플레어', P.flare, 3, P.flareT / 9, COL.c); row('G', '폭탄', P.bomb, 2, P.bombT / 11, COL.w); row('F', '미사일', P.msl, 6, P.mslT / 3.6, lockP >= 1 && lockT ? COL.r : COL.w); }
+  // top: score and chain left, objective centre, radio below it
+  const y0 = up ? mt + 2 * R + 12 * S : tc ? mt : m; let yr = y0;
+  if (GAME.mode === 'race') { yr += (OPT.best.race ? 96 : 76) * S; const T = GAME.t + GAME.miss * 2; txt(GAME.count > 0 ? '0:00.00' : fmtT(T, 2), cx, y0 + 22 * S, tc ? 30 : 38, COL.w, 'center'); txt(`관문 ${GAME.gate} / ${GATES.length}`, cx, y0 + 46 * S, 16, COL.a, 'center'); if (OPT.best.race) txt(`최고 ${fmtT(OPT.best.race, 2)}`, cx, y0 + 67 * S, 14, COL.d, 'center'); if (GAME.count > 0) txt(String(Math.ceil(GAME.count)), cx, HH * (tc ? 0.6 : 0.34), 110, COL.a, 'center'); }
+  else { if (GAME.mode !== 'free') { if (tc) { const sx = up ? HW - mr : ml, al = up ? 'right' : 'left', y = up ? mt + 18 * S : mt + 2 * R + 26 * S; txt(GAME.score.toLocaleString(), sx, y, 25, COL.w, al); if (GAME.combo > 1) { txt(`연쇄 ${GAME.combo}  ×${(1 + (GAME.combo - 1) * 0.25).toFixed(2)}`, sx, y + 20 * S, 14.5, COL.a, al); bar(up ? sx - 90 * S : sx, y + 26 * S, 90 * S, 3 * S, GAME.comboT / 7, COL.a); } } else { txt(GAME.score.toLocaleString(), m, m + 22 * S, 36); if (GAME.combo > 1) { const mu = 1 + (GAME.combo - 1) * 0.25; txt(`연쇄 ${GAME.combo}  ×${mu.toFixed(2)}`, m, m + 47 * S, 18, COL.a); bar(m, m + 55 * S, 130 * S, 3.5 * S, GAME.comboT / 7, COL.a); } } }
+    const sn = tc && GAME.sectT > 0 && GAME.sect, ob = sn || GAME.objective ? wrap(sn || GAME.objective, tc ? 15.5 : 17, up ? HW - 28 * S : HW * (tc ? 0.38 : 0.5)) : []; ob.forEach((t, i) => txt(t, cx, y0 + (12 + i * 20) * S, tc ? 15.5 : 17, sn ? COL.a : COL.w, 'center')); yr = y0 + (12 + ob.length * 20) * S; const oy = yr - 32 * S; if (GAME.mode === 'strike' && !GAME.boss?.dead) { const D = Math.max(0, CS[19] - GAME.sMax), w = (tc ? 200 : 260) * S; bar(cx - w / 2, oy + 22 * S, w, 3 * S, GAME.sMax / CS[19], COL.a); if (D > 0) txt(`벙커까지 ${km(D)} km`, cx, oy + 41 * S, tc ? 13 : 14, COL.d, 'center'); yr = oy + 62 * S; } if (GAME.mode === 'survive' && GAME.wave) txt(`${GAME.wave}차 공격  남은 적 ${E.filter((e) => !e.dead).length}`, cx, oy + 36 * S, 15, COL.a, 'center'); if (GAME.mode === 'survive') yr = oy + 58 * S; if (up) txt(fmtT(GAME.t), HW - mr, mt + 66 * S, 16, COL.d, 'right'); else txt(fmtT(GAME.t), HW - mr, mt + (tc ? 60 : 16) * S, tc ? 17 : 22, COL.w, 'right'); }
+  // radio, at the top so nothing is written over the aircraft and the way ahead
+  const r = GAME.radio[0]; if (r) { r.t += dt; if (r.t > r.dur) GAME.radio.shift(); else { const z = tc ? 15 : 18.5, a = clamp(r.t * 5) * clamp((r.dur - r.t) * 4), lh = z * 1.32 * S, y = yr + (tc ? 6 : 14) * S, ls = wrapEven(`${r.who}  ${r.txt}`, z, up ? HW - 28 * S : tc ? HW * 0.42 : Math.min(HW * 0.5, 760 * S)); ls.forEach((t, i) => { if (i) return txt(t, cx, y + i * lh, z, COL.w, 'center', a); const w = hx.measureText(t).width, w1 = hx.measureText(r.who).width, x = cx - w / 2; txt(r.who, x, y, z, r.who === '붉은 늑대' ? COL.r : COL.a, 'left', a); txt(t.slice(r.who.length).trimStart(), x + w1 + hx.measureText('  ').width, y, z, COL.w, 'left', a); }); yr = y + ls.length * lh; } }
+  const yw = Math.max(HH * (tc ? 0.36 : 0.3), yr + 24 * S);
+  if (GAME.sectT > 0 && !tc) txt(GAME.sect, cx, Math.max(HH * 0.24, yr + 26 * S), 34, COL.w, 'center', clamp(GAME.sectT, 0, 1) * clamp((4 - GAME.sectT) * 2, 0, 1));
   // kill feed
-  let fy = cy + 92 * S; for (const f of [...GAME.feed].reverse().slice(-5)) { f.t += dt; const a = clamp(f.t * 8) * clamp((3.6 - f.t) * 1.6); if (a > 0) { txt((f.pts ? `+${f.pts}  ` : '') + f.txt, cx + 120 * S + (1 - clamp(f.t * 6)) * 24 * S, fy, 16.5, f.col, 'left', a); fy += 23 * S; } } GAME.feed = GAME.feed.filter((f) => f.t < 3.7);
+  const fz = tc ? 14 : 16.5; let fy = up ? HH * 0.7 : tc ? mt + 86 * S : cy + 92 * S; for (const f of [...GAME.feed].reverse().slice(tc ? -3 : -5)) { f.t += dt; const a = clamp(f.t * 8) * clamp((3.6 - f.t) * 1.6); if (a > 0) { txt((f.pts ? `+${f.pts}  ` : '') + f.txt, (tc ? HW - mr : cx + 120 * S) + (1 - clamp(f.t * 6)) * 24 * S, fy, fz, f.col, tc ? 'right' : 'left', a); fy += fz * 1.4 * S; } } GAME.feed = GAME.feed.filter((f) => f.t < 3.7);
   // warnings
-  const bl = Math.sin(GAME.time * 14) > -0.2; if (GAME.threat) { if (bl) txt('미사일 접근', cx, HH * 0.315, 26, COL.r, 'center'); txt(`${Math.round(GAME.threat)} m   X 플레어`, cx, HH * 0.315 + 22 * S, 15, COL.w, 'center'); for (const q of MS) if (!q.friendly && !q.lost) { const s = scr(q.pos); let dx = s.x - cx, dy = s.y - cy; if (s.b) { dx = -dx; dy = -dy; } const a = Math.atan2(dy, dx), d = q.pos.distanceTo(P.pos), r = 120 * S; arc(cx, cy, r, a - 0.16, a + 0.16, COL.r, 3 + 4 * clamp(1 - d / 2500)); if (!s.b) { ln([[s.x - 8 * S, s.y], [s.x, s.y - 8 * S], [s.x + 8 * S, s.y], [s.x, s.y + 8 * S], [s.x - 8 * S, s.y]], COL.r, 2); } } }
-  else if (GAME.pull > 0 && bl) txt('상승', cx, HH * 0.315, 30, COL.r, 'center'); else if (P.out && bl) txt('작전 구역 이탈', cx, HH * 0.315, 26, COL.r, 'center'); else if (GAME.expo > 0.02) { txt('레이더 노출', cx, HH * 0.3, 22, COL.a, 'center'); bar(cx - 80 * S, HH * 0.3 + 9 * S, 160 * S, 5 * S, GAME.expo, COL.r); }
+  const bl = Math.sin(GAME.time * 14) > -0.2; if (GAME.threat) { if (bl) txt('미사일 접근', cx, yw, 26, COL.r, 'center'); txt(`${Math.round(GAME.threat)} m   ${tc ? '' : 'X '}플레어`, cx, yw + 22 * S, 15, COL.w, 'center'); for (const q of MS) if (!q.friendly && !q.lost) { const s = scr(q.pos); let dx = s.x - cx, dy = s.y - cy; if (s.b) { dx = -dx; dy = -dy; } const a = Math.atan2(dy, dx), d = q.pos.distanceTo(P.pos), r = 120 * S; arc(cx, cy, r, a - 0.16, a + 0.16, COL.r, 3 + 4 * clamp(1 - d / 2500)); if (!s.b) { ln([[s.x - 8 * S, s.y], [s.x, s.y - 8 * S], [s.x + 8 * S, s.y], [s.x, s.y + 8 * S], [s.x - 8 * S, s.y]], COL.r, 2); } } }
+  else if (GAME.pull > 0 && bl) txt('상승', cx, yw, 30, COL.r, 'center'); else if (P.out && bl) txt('작전 구역 이탈', cx, yw, 26, COL.r, 'center'); else if (GAME.expo > 0.02) { txt('레이더 노출', cx, yw, 22, COL.a, 'center'); bar(cx - 80 * S, yw + 9 * S, 160 * S, 5 * S, GAME.expo, COL.r); }
   if (P.dead) { txt(P.why === 'rock' ? '지형 충돌' : '격추당함', cx, HH * 0.4, 44, COL.r, 'center', clamp(P.dead * 2)); txt('곧 다시 출격합니다', cx, HH * 0.4 + 32 * S, 17, COL.w, 'center', clamp(P.dead * 2 - 1)); }
-  // radio
-  const r = GAME.radio[0]; if (r) { r.t += dt; if (r.t > r.dur) GAME.radio.shift(); else { const a = clamp(r.t * 5) * clamp((r.dur - r.t) * 4), y = HH - 62 * S, hos = r.who === '붉은 늑대'; hx.font = FN.replace('{s}', Math.round(18.5 * S)); const w1 = hx.measureText(r.who).width + 14 * S; hx.font = FN.replace('{s}', Math.round(18.5 * S)); const maxW = HW - 2 * (bx0 + bw + 24 * S), words = r.txt.split(' '), ls = ['']; for (const w of words) { const t = ls[ls.length - 1] + (ls[ls.length - 1] ? ' ' : '') + w; if (hx.measureText(t).width > Math.max(300 * S, Math.min(maxW, 760 * S)) && ls[ls.length - 1]) ls.push(w); else ls[ls.length - 1] = t; } const full = hx.measureText(ls[0]).width + w1, x = cx - full / 2; txt(r.who, x, y - (ls.length - 1) * 24 * S, 18.5, hos ? COL.r : COL.a, 'left', a); ls.forEach((t, i) => txt(t, x + w1, y - (ls.length - 1 - i) * 24 * S, 18.5, COL.w, 'left', a)); } }
-  if (P.guide && !P.dead && !(GAME.count > 0)) txt('마우스나 A D 키를 움직이면 직접 조종합니다', cx, HH * 0.68, 18, COL.a, 'center');
+  if (P.guide && !P.dead && !(GAME.count > 0)) txt(tc ? '방향키를 누르면 직접 조종합니다' : '마우스나 A D 키를 움직이면 직접 조종합니다', cx, up ? HH - 66 * S : HH * (tc ? 0.95 : 0.68), tc ? 15 : 18, COL.a, 'center');
 }
+
+// ##### 72-touch.js
+// =============================================================== TOUCH CONTROLS: a d-pad and buttons laid out like a handheld console
+// upright: the picture on top, the control deck below it.  sideways: the picture fills the screen, controls sit in the two lower corners
+const TOUCH = (() => {
+  const T = { on: false, up: false, ins: { t: 0, r: 0, b: 0, l: 0 }, u: 1, x: 0, y: 0, tx: 0, ty: 0, held: new Set(), specs: [], pad: null, shown: null };
+  const root = document.documentElement, deck = $('deck'), force = QS.has('touch');
+  const coarse = () => matchMedia('(pointer: coarse)').matches;
+  // id, label, colour group, kind: hold = as long as pressed, tap = once per press
+  const B = { gun: ['기총', 'act', 'hold'], boost: ['가속', 'drive', 'hold'], msl: ['미사일', 'act', 'tap'], bomb: ['폭탄', 'act', 'tap'], flare: ['플레어', 'act', 'tap'], brake: ['감속', 'drive', 'hold'], next: ['표적', 'act', 'tap'], back: ['뒤 보기', 'view', 'hold'], cam: ['시점', 'view', 'tap'], pause: ['정지', 'sys', 'tap'] };
+  const ARMS = new Set(['gun', 'msl', 'bomb', 'flare', 'next']);
+
+  // ---------------------------------------------------------------- where everything goes, in CSS pixels
+  T.layout = (W, H, up, u, ins, arms = true) => { // y runs from the top of the deck (upright) or of the screen (sideways)
+    const s = [], ci = (id, x, y, r) => s.push({ id, x, y, r }), pill = (id, x, y, w, h = 36) => s.push({ id, x, y, w: w * u, h: h * u }), R = 72 * u, row = up ? 54 * u : 0;
+    const by = up ? row + (H - ins.b - row) / 2 + 100 * u : H - ins.b - 12 * u, ox = W - ins.r - (up ? 8 : 14) * u - 220 * u, oy = by - 200 * u, pad = { x: ins.l + (up ? 12 : 20) * u + R, y: up ? row + (H - ins.b - row) / 2 : H - ins.b - 16 * u - R, r: R };
+    if (arms) { ci('gun', ox + 172 * u, oy + 154 * u, 41 * u); ci('boost', ox + 84 * u, oy + 164 * u, 33 * u); ci('msl', ox + 180 * u, oy + 62 * u, 32 * u); ci('flare', ox + 104 * u, oy + 92 * u, 26 * u); ci('bomb', ox + 34 * u, oy + 104 * u, 26 * u); }
+    else ci('boost', ox + 164 * u, oy + 140 * u, 46 * u);
+    if (up) { const ids = arms ? [['brake', 80], ['next', 62], ['back', 68], ['cam', 62], ['pause', 62]] : [['brake', 80], ['back', 76], ['cam', 76], ['pause', 76]], sum = ids.reduce((a, b) => a + b[1] * u, 0), gap = (W - 24 * u - sum) / (ids.length - 1); let x = 12 * u; for (const [id, w] of ids) { pill(id, x + w * u / 2, 32 * u, w); x += w * u + gap; } }
+    else { let x = W - ins.r - 12 * u; for (const [id, w] of [['pause', 56], ['cam', 56], ['back', 68]]) { pill(id, x - w * u / 2, ins.t + 28 * u, w, 34); x -= (w + 8) * u; } pill('brake', pad.x, pad.y - R - 28 * u, 84, 34); if (arms) pill('next', ox + 112 * u, oy + 38 * u, 62, 32); }
+    return { pad, s };
+  };
+  T.draw = (box, L) => { // builds the elements for a layout; also used, inert, by the help sheet
+    const el = {}; box.replaceChildren(); const p = document.createElement('div'); p.className = 'dpad'; p.style.cssText = `left:${L.pad.x - L.pad.r}px;top:${L.pad.y - L.pad.r}px;width:${L.pad.r * 2}px;height:${L.pad.r * 2}px`;
+    p.innerHTML = '<svg viewBox="0 0 144 144"><path class="cross" d="M50 6h44a6 6 0 0 1 6 6v32h32a6 6 0 0 1 6 6v44a6 6 0 0 1-6 6h-32v32a6 6 0 0 1-6 6H50a6 6 0 0 1-6-6v-32H12a6 6 0 0 1-6-6V50a6 6 0 0 1 6-6h32V12a6 6 0 0 1 6-6z"/><path data-d="u" d="M72 17l14 18H58z"/><path data-d="d" d="M72 127l14-18H58z"/><path data-d="l" d="M17 72l18-14v28z"/><path data-d="r" d="M127 72l-18-14v28z"/><circle class="nub" cx="72" cy="72" r="13"/></svg>'; box.append(p); el.pad = p;
+    for (const q of L.s) { const n = document.createElement('div'), w = q.r ? q.r * 2 : q.w, h = q.r ? q.r * 2 : q.h; n.className = `tb k-${B[q.id][1]}${q.r ? '' : ' pill'}`; n.style.cssText = `left:${q.x - w / 2}px;top:${q.y - h / 2}px;width:${w}px;height:${h}px;font-size:${(q.r ? clamp(q.r * 0.44, 12.5, 19) : 13.5 * T.u).toFixed(1)}px`; const b = document.createElement('b'); b.textContent = B[q.id][0]; n.append(b); if (['msl', 'bomb', 'flare'].includes(q.id)) { const c = document.createElement('i'); n.append(c); } box.append(n); el[q.id] = n; }
+    return el;
+  };
+  T.fit = () => {
+    const cs = getComputedStyle($('safe')), W = innerWidth, H = innerHeight, px = (k) => parseFloat(cs[k]) || 0; T.ins = { t: px('paddingTop'), r: px('paddingRight'), b: px('paddingBottom'), l: px('paddingLeft') }; T.up = H > W * 1.05; const show = T.on && GAME.state === 'play' && !GAME.over; T.shown = show;
+    T.u = T.up ? clamp(Math.min(W / 390, H / 700), 0.8, 1.45) : clamp(H / 390, 0.78, 1.35); const dh = T.up ? Math.round(clamp(H * 0.4, 276 * T.u, 330 * T.u) + T.ins.b) : 0;
+    document.body.classList.toggle('touch', T.on); deck.hidden = !show; deck.className = T.up ? 'up' : 'side'; root.style.setProperty('--deck', (show ? dh : 0) + 'px'); deck.style.height = T.up ? dh + 'px' : '100%'; T.clear();
+    if (show) { const L = T.layout(W, T.up ? dh : H, T.up, T.u, T.ins, GAME.mode !== 'race'); T.specs = L.s; T.pad = L.pad; T.el = T.draw(deck, L); T.txt = {}; }
+  };
+  T.set = (on) => { if (T.on === on) return; T.on = on; relayout(); };
+  T.full = () => { if (!T.on || document.fullscreenElement || /iPhone|iPad|Macintosh/.test(navigator.userAgent)) return; try { root.requestFullscreen?.({ navigationUI: 'hide' })?.catch?.(() => {}); } catch (e) { /* not offered */ } };
+
+  // ---------------------------------------------------------------- fingers
+  const ptr = new Map(); T.clear = () => { ptr.clear(); T.tx = T.ty = 0; T.held.clear(); paint(); };
+  const edge = (q, x, y) => (q.r ? Math.hypot(x - q.x, y - q.y) - q.r : Math.max(Math.abs(x - q.x) - q.w / 2, Math.abs(y - q.y) - q.h / 2));
+  const hit = (x, y) => { // on a button: that one. in the gap between round buttons: both neighbours
+    const c = T.specs.map((q) => [q, edge(q, x, y)]).filter((a) => a[1] < 13 * T.u).sort((a, b) => a[1] - b[1]); if (!c.length) return []; if (c[0][1] <= 0 || !c[1] || !c[0][0].r || !c[1][0].r) return [c[0][0].id]; return [c[0][0].id, c[1][0].id]; };
+  const steer = (x, y) => { let a = (x - T.pad.x) / T.pad.r, b = (y - T.pad.y) / T.pad.r; const m = Math.hypot(a, b); if (m < 0.16) { T.tx = T.ty = 0; return; } const k = clamp((m - 0.16) / 0.62) / m; a *= k; b *= k; if (Math.abs(b) < Math.abs(a) * 0.36) b = 0; else if (Math.abs(a) < Math.abs(b) * 0.36) a = 0; T.tx = clamp(a * 1.12, -1, 1); T.ty = clamp(b * 1.12, -1, 1); };
+  const paint = () => { if (!T.el) return; for (const q of T.specs) T.el[q.id]?.classList.toggle('down', T.held.has(q.id)); const S = { l: T.tx < -0.2, r: T.tx > 0.2, u: T.ty < -0.2, d: T.ty > 0.2 }; T.el.pad.querySelectorAll('[data-d]').forEach((n) => n.classList.toggle('lit', S[n.dataset.d])); T.el.pad.querySelector('.nub').setAttribute('transform', `translate(${(T.tx * 26).toFixed(1)} ${(T.ty * 26).toFixed(1)})`); };
+  const regroup = () => { T.held.clear(); let pad = false; for (const p of ptr.values()) { if (p.pad) pad = true; else p.ids.forEach((i) => T.held.add(i)); } if (!pad) T.tx = T.ty = 0; paint(); };
+  const tap = (id) => { if (id === 'pause') return pause(true); if (id === 'cam') { CAM.mode = (CAM.mode + 1) % 3; CAM.init = false; feed(`시점: ${CAMN[CAM.mode]}`); } else IN[id] = true; };
+  const at = (e) => { const r = deck.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  deck.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!playing()) return; const [x, y] = at(e); try { deck.setPointerCapture(e.pointerId); } catch (_) { /* already gone */ } const p = { pad: ![...ptr.values()].some((q) => q.pad) && Math.hypot(x - T.pad.x, y - T.pad.y) < T.pad.r * 1.3, ids: [] }; if (!p.pad || edgeFree(x, y)) { const h = hit(x, y); if (h.length) { p.pad = false; p.ids = h; } } ptr.set(e.pointerId, p); if (p.pad) steer(x, y); regroup(); const t = p.ids.filter((i) => B[i][2] === 'tap'); if (p.ids.length) navigator.vibrate?.(10); t.forEach(tap); });
+  const edgeFree = (x, y) => T.specs.some((q) => edge(q, x, y) <= 0); // a pill that sits over the rim of the d-pad wins
+  deck.addEventListener('pointermove', (e) => { const p = ptr.get(e.pointerId); if (!p) return; e.preventDefault(); const [x, y] = at(e); if (p.pad) steer(x, y); else { const h = hit(x, y).filter((i) => B[i][2] === 'hold' || p.ids.includes(i)); p.ids = h; } regroup(); });
+  for (const k of ['pointerup', 'pointercancel', 'lostpointercapture']) deck.addEventListener(k, (e) => { if (ptr.delete(e.pointerId)) regroup(); });
+  for (const k of ['touchstart', 'touchmove', 'gesturestart']) deck.addEventListener(k, (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
+  addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') T.set(true); else if (e.pointerType === 'mouse' && !force && !coarse()) T.set(false); }, true);
+  document.addEventListener('visibilitychange', () => { if (document.hidden && playing()) pause(true); });
+
+  // ---------------------------------------------------------------- once per frame, from readInput
+  T.read = (dt) => {
+    if (!T.on) return; const k = 1 - Math.exp(-(T.tx || T.ty ? 9 * OPT.sens : 13) * dt); T.x += (T.tx - T.x) * k; T.y += (T.ty - T.y) * k; if (Math.abs(T.x) < 0.02 && !T.tx) T.x = 0; if (Math.abs(T.y) < 0.02 && !T.ty) T.y = 0;
+    if (T.x || T.y) P.guide = false;
+    if (!P.guide && !P.out && !P.dead && !IN.roll && !IN.pitch) { // the pad places an aim point ahead; the aircraft banks towards it, and levels out when the thumb lifts
+      IN.mouse = true; const m = Math.max(Math.abs(T.x), Math.abs(T.y)), psi = Math.atan2(P.fwd.z, P.fwd.x) + Math.sign(T.x) * Math.abs(T.x) ** 1.6 * 0.6, now = Math.asin(clamp(P.fwd.y, -1, 1)); let el = clamp(-T.y * (OPT.invert ? -1 : 1) * 0.85, now - 0.55, now + 0.55);
+      if (OPT.diff !== 'hard') for (const t of [0.6, 1.1, 1.7]) { const c = P.pos.y + P.vel.y * t - groundH(P.pos.x + P.vel.x * t, P.pos.z + P.vel.z * t); if (c < 16) { el = Math.max(el, now + clamp((16 - c) / 60, 0, 0.45)); break; } }
+      P.aim.set(Math.cos(el) * Math.cos(psi), Math.sin(el), Math.cos(el) * Math.sin(psi));
+      if (T.held.has('gun') && lockT && !lockT.dead && lockT.d < 1900) { leadPoint(lockT, P.pos, BSPD + P.v, T2).sub(P.pos).normalize(); if (T2.dot(P.fwd) > 0.95) P.aim.lerp(T2, (OPT.diff === 'hard' ? 0.45 : 0.85) * (1 - 0.65 * m)).normalize(); } // thumbs are coarse: draw the nose onto the target while firing
+    }
+    for (const i of ['gun', 'boost', 'brake', 'back']) if (T.held.has(i)) IN[i] = true;
+  };
+  T.sync = () => { // shows or hides the deck as play starts and ends, and keeps the counts on the buttons current
+    const show = T.on && GAME.state === 'play' && !GAME.over, arms = GAME.mode !== 'race'; document.body.classList.toggle('paused', GAME.paused); if (show !== T.shown || (show && arms !== T.arms)) { T.arms = arms; relayout(); } if (!show) return;
+    const put = (id, v, off, hot) => { const n = T.el[id], s = `${v}|${off}|${hot}`; if (!n || T.txt[id] === s) return; T.txt[id] = s; if (v !== '') n.querySelector('i').textContent = v; n.classList.toggle('off', off); n.classList.toggle('hot', hot); };
+    put('msl', P.msl, !P.msl, lockP >= 1 && !!lockT && P.msl > 0); put('bomb', P.bomb, !P.bomb, false); put('flare', P.flare, !P.flare, !!GAME.threat && P.flare > 0 && Math.sin(GAME.time * 14) > 0); put('gun', '', P.jam, false); put('boost', '', P.lockout || P.boost < 1, false);
+  };
+  T.on = force || coarse(); return T;
+})();
+function relayout() { TOUCH.fit(); sizePost(true); sizeHud(); }
+
+// ##### 75-help.js
+const KEYMAP = {
+  touch: [
+    ['drive', '비행', [['방향키', '위는 상승, 아래는 하강, 좌우는 선회. 끝까지 밀수록 크게 꺾이고, 손을 떼면 수평으로 돌아옵니다'], ['가속', '애프터버너. 벽과 지면 가까이 날면 빨리 찹니다'], ['감속', '급선회하거나 적을 앞으로 보낼 때']]],
+    ['act', '무기', [['기총', '누르는 동안 발사. 가까운 표적으로 기수를 살짝 당겨 줍니다'], ['미사일', '버튼이 붉게 켜지면 유도됩니다'], ['폭탄', '하늘색 원에 떨어집니다'], ['플레어', '날아오는 미사일을 속입니다'], ['표적', '다음 표적 고르기']]],
+    ['view', '시야', [['시점', '추적, 근접 추적, 조종석'], ['뒤 보기', '누르는 동안 뒤를 봅니다']]],
+    ['sys', '게임', [['정지', '일시 정지']]]],
+  keys: { KeyW: ['drive', '기수 ↓'], KeyS: ['drive', '기수 ↑'], KeyA: ['drive', '왼쪽'], KeyD: ['drive', '오른쪽'], ArrowUp: ['drive', '기수 ↓'], ArrowDown: ['drive', '기수 ↑'], ArrowLeft: ['drive', '왼쪽'], ArrowRight: ['drive', '오른쪽'], ShiftLeft: ['drive', '가속'], ShiftRight: ['drive', '가속'], KeyQ: ['drive', '감속'], Space: ['act', '기총'], KeyF: ['act', '미사일'], KeyG: ['act', '폭탄'], KeyX: ['act', '플레어'], KeyR: ['act', '표적'], Tab: ['act', '표적'], KeyC: ['view', '시점'], KeyB: ['view', '뒤 보기'], Escape: ['sys', '정지'], KeyM: ['sys', '소리'] },
+  mouse: { left: ['act', '기총'], right: ['act', '미사일'], move: ['drive', '기체 방향'] },
+  groups: [
+    ['drive', '비행', [['마우스', '노란 원을 움직이면 기체가 따라갑니다'], ['A|D', '좌우 선회'], ['W|S', '기수 내리기, 올리기'], ['Shift', '애프터버너. 벽과 지면 가까이 날면 빨리 찹니다'], ['Q', '감속. 급선회하거나 적을 앞으로 보낼 때'], ['방향키', 'W A S D와 같음']]],
+    ['act', '무기', [['왼쪽 버튼|Space', '기총'], ['오른쪽 버튼|F', '미사일. 표적 테두리가 붉어지면 유도됩니다'], ['G', '폭탄. 하늘색 원에 떨어집니다'], ['X', '플레어. 날아오는 미사일을 속입니다'], ['R|Tab', '표적 바꾸기']]],
+    ['view', '시야', [['C', '시점 바꾸기'], ['B', '누르는 동안 뒤 보기']]],
+    ['sys', '게임', [['Esc', '일시 정지'], ['M', '소리 끄기, 켜기']]]],
+  pad: [['drive', '왼쪽 스틱', '조종'], ['drive', 'RB', '애프터버너'], ['drive', 'LB', '감속'], ['act', 'RT', '기총'], ['act', 'A', '미사일'], ['act', 'B', '폭탄'], ['act', 'X', '플레어'], ['act', 'Y', '표적'], ['view', 'LT', '뒤 보기'], ['view', 'Back', '시점'], ['sys', 'Start', '일시 정지']],
+};
+// =============================================================== HELP: a drawn keyboard and mouse with the working keys coloured by what they do
+const HELP = { draw: null };
+(() => {
+  const U = (c, l, w = 1) => ({ c, l, w }), row = (s) => [...s].map((k) => U('Key' + k, k)), ROWS = [
+    [U('Escape', 'Esc'), ...[...'1234567890'].map((k) => U('Digit' + k, k)), U('', '-'), U('', '='), U('', '←', 2)],
+    [U('Tab', 'Tab', 1.5), ...row('QWERTYUIOP'), U('', '['), U('', ']'), U('', '\\', 1.5)],
+    [U('', 'Caps', 1.75), ...row('ASDFGHJKL'), U('', ';'), U('', "'"), U('', 'Enter', 2.25)],
+    [U('ShiftLeft', 'Shift', 2.25), ...row('ZXCVBNM'), U('', ','), U('', '.'), U('', '/'), U('ShiftRight', 'Shift', 2.75)],
+    [U('', 'Ctrl', 1.5), U('', 'Win', 1.25), U('', 'Alt', 1.25), U('Space', 'Space', 6.5), U('', '한/영', 1.5), U('', 'Alt', 1.5), U('', 'Ctrl', 1.5)]];
+  const el = (t, c, x) => { const n = document.createElement(t); if (c) n.className = c; if (x !== undefined) n.textContent = x; return n; }, box = $('keymap');
+  const key = ({ c, l, w }) => { const u = KEYMAP.keys[c], k = el('div', 'key' + (u ? ' on k-' + u[0] : '')); k.style.flexGrow = w; if (c) k.dataset.code = c; k.append(el('b', '', l)); if (u) k.append(el('span', '', u[1])); return k; };
+  const kb = el('div', 'kb'); kb.setAttribute('aria-hidden', 'true'); for (const r of ROWS) { const d = el('div', 'kr'); d.append(...r.map(key)); kb.append(d); }
+  const side = el('div', 'kside'); side.setAttribute('aria-hidden', 'true'); const m = KEYMAP.mouse; const ms = el('div', 'mouse');
+  ms.innerHTML = '<svg viewBox="0 0 100 132"><path class="k-' + m.left[0] + '" d="M47 4C22 4 8 20 8 44v14h39z"/><path class="k-' + m.right[0] + '" d="M53 4c25 0 39 16 39 40v14H53z"/><path class="body" d="M8 64h84v22c0 26-17 42-42 42S8 112 8 86z"/><rect x="45" y="20" width="10" height="24" rx="5"/><path class="mv k-' + m.move[0] + '" d="M50 76l7 9h-14zM50 116l7-9h-14zM30 96l9-7v14zM70 96l-9-7v14z"/></svg>';
+  for (const k of ['left', 'right', 'move']) { const d = el('p', 'm-' + k + ' t-' + m[k][0]); d.append(el('small', '', { left: '왼쪽 버튼', right: '오른쪽 버튼', move: '움직이기' }[k]), el('b', '', m[k][1])); ms.append(d); }
+  const ar = el('div', 'arrows'); const sp = () => el('i'); ar.append(sp(), key(U('ArrowUp', '↑')), sp(), key(U('ArrowLeft', '←')), key(U('ArrowDown', '↓')), key(U('ArrowRight', '→'))); side.append(ms, ar);
+  const top = el('div', 'kbwrap'); top.append(kb, side);
+  const groups = (list) => { const lg = el('div', 'kgroups'); for (const [id, name, items] of list) { const s = el('section'), dl = el('dl'); s.append(el('h3', 't-' + id, name), dl); for (const [ks, d] of items) { const dt = el('dt'); ks.split('|').forEach((q) => dt.append(el('kbd', 'k-' + id, q))); dl.append(dt, el('dd', '', d)); } lg.append(s); } return lg; };
+  const pad = el('section', 'pad'), pl = el('ul'); pad.append(el('h3', '', '게임패드'), pl); for (const [id, k, d] of KEYMAP.pad) { const li = el('li'); li.append(el('kbd', 'k-' + id, k), document.createTextNode(d)); pl.append(li); }
+  const kb1 = el('div', 'for-keys'), tch = el('div', 'for-touch'), demo = el('div', 'demo'); demo.setAttribute('aria-hidden', 'true'); kb1.append(top, groups(KEYMAP.groups)); tch.append(demo, el('p', 'note', '버튼 두 개 사이를 누르면 두 개가 함께 눌립니다. 휴대폰을 돌리면 화면 배치가 바뀝니다.'), groups(KEYMAP.touch)); box.append(kb1, tch, pad);
+  HELP.draw = () => { demo.style.width = ''; const w = Math.min(demo.clientWidth || 0, innerHeight < 480 ? 300 : 460); if (!w) return; const u = w / 390, h = 290 * u, k = TOUCH.u; demo.style.width = w + 'px'; demo.style.height = h + 'px'; TOUCH.u = u; TOUCH.draw(demo, TOUCH.layout(w, h, true, u, { t: 0, r: 0, b: 0, l: 0 })); TOUCH.u = k; };
+  // press a key while this sheet is open and its drawing goes down
+  const lit = (e, on) => { if ($('help').hidden) return; const k = box.querySelector(`[data-code="${e.code}"]`); if (!k) return; if (on && ['Space', 'ArrowUp', 'ArrowDown', 'Tab'].includes(e.code) && !(e.target.closest?.('button') && e.code !== 'Tab') && e.code !== 'Tab') e.preventDefault(); k.classList.toggle('down', on); };
+  addEventListener('keydown', (e) => lit(e, true)); addEventListener('keyup', (e) => lit(e, false)); addEventListener('blur', () => box.querySelectorAll('.down').forEach((n) => n.classList.remove('down')));
+})();
 
 // ##### 80-main.js
 // =============================================================== INPUT
 const keys = new Set(); const UI = { open: null, hideHud: false, busy: false };
 const playing = () => GAME.state === 'play' && !GAME.paused && !GAME.over;
-const lockMouse = () => { try { const p = canvas.requestPointerLock?.({ unadjustedMovement: true }); p?.catch?.(() => { try { canvas.requestPointerLock()?.catch?.(() => {}); } catch (e) { /* not allowed yet */ } }); } catch (e) { /* not allowed yet */ } };
+const lockMouse = () => { if (TOUCH.on) return TOUCH.full(); try { const p = canvas.requestPointerLock?.({ unadjustedMovement: true }); p?.catch?.(() => { try { canvas.requestPointerLock()?.catch?.(() => {}); } catch (e) { /* not allowed yet */ } }); } catch (e) { /* not allowed yet */ } };
 document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && playing()) pause(true); });
-addEventListener('mousemove', (e) => { if (!playing() || P.dead || Math.abs(e.movementX) > 400 || Math.abs(e.movementY) > 400) return; if (P.guide && (GAME.count > 0 || performance.now() - P.g0 < 700)) return; if (P.guide && (P.gm += Math.abs(e.movementX) + Math.abs(e.movementY)) < 40) return; P.guide = false; IN.mouse = true; const k = 0.00135 * OPT.sens * (camera.fov / 65); T1.set(1, 0, 0).applyQuaternion(camera.quaternion); T2.set(0, 1, 0).applyQuaternion(camera.quaternion); if (IN.back) return;
+addEventListener('mousemove', (e) => { if (TOUCH.on || !playing() || P.dead || Math.abs(e.movementX) > 400 || Math.abs(e.movementY) > 400) return; if (P.guide && (GAME.count > 0 || performance.now() - P.g0 < 700)) return; if (P.guide && (P.gm += Math.abs(e.movementX) + Math.abs(e.movementY)) < 40) return; P.guide = false; IN.mouse = true; const k = 0.00135 * OPT.sens * (camera.fov / 65); T1.set(1, 0, 0).applyQuaternion(camera.quaternion); T2.set(0, 1, 0).applyQuaternion(camera.quaternion); if (IN.back) return;
   P.aim.applyAxisAngle(T2, -e.movementX * k).applyAxisAngle(T1, -e.movementY * k * (OPT.invert ? -1 : 1)); const a = Math.acos(clamp(P.aim.dot(P.fwd), -1, 1)), m = CAM.mode === 2 ? 0.5 : 0.62; if (a > m) { T1.copy(P.fwd); P.aim.copy(rotToward(T1, P.aim, m)); } P.aim.normalize(); });
-addEventListener('mousedown', (e) => { if (!playing() || e.target !== canvas) return; if (!document.pointerLockElement) { lockMouse(); } if (e.button === 0) keys.add('LMB'); if (e.button === 2) IN.msl = true; });
+addEventListener('mousedown', (e) => { if (TOUCH.on || !playing() || e.target !== canvas) return; if (!document.pointerLockElement) { lockMouse(); } if (e.button === 0) keys.add('LMB'); if (e.button === 2) IN.msl = true; });
 addEventListener('mouseup', (e) => { if (e.button === 0) keys.delete('LMB'); }); addEventListener('contextmenu', (e) => e.preventDefault());
 addEventListener('keydown', (e) => {
   if (['Space', 'ArrowUp', 'ArrowDown', 'Tab'].includes(e.code) && playing()) e.preventDefault(); if (e.repeat) return;
@@ -2557,17 +2708,18 @@ addEventListener('keydown', (e) => {
 });
 addEventListener('keyup', (e) => keys.delete(e.code)); addEventListener('blur', () => { keys.clear(); if (playing() && !QS.has('dev')) pause(true); });
 const padPrev = {};
-function readInput() {
+function readInput(dt) {
   if (GAME.mode === 'menu' || GAME.over || UI.bot) return; const K = (...a) => a.some((k) => keys.has(k)) ? 1 : 0, iv = OPT.invert ? -1 : 1;
   IN.pitch = (K('KeyS', 'ArrowDown') - K('KeyW', 'ArrowUp')); IN.roll = K('KeyD', 'ArrowRight') - K('KeyA', 'ArrowLeft'); IN.yaw = 0; IN.boost = !!K('ShiftLeft', 'ShiftRight'); IN.brake = !!K('KeyQ'); IN.gun = !!K('LMB', 'Space'); IN.back = !!K('KeyB');
   const g = [...(navigator.getGamepads?.() || [])].find((p) => p && p.connected && p.mapping === 'standard'); if (g) { const dz = (v) => (Math.abs(v) < 0.14 ? 0 : (v - Math.sign(v) * 0.14) / 0.86), b = (i) => g.buttons[i]?.value > 0.4, edge = (i) => { const n = b(i), r = n && !padPrev[i]; padPrev[i] = n; return r; }, r = dz(g.axes[0]), p = dz(g.axes[1]);
     if (r || p) { IN.roll = r; IN.pitch = p * iv; IN.mouse = false; } if (b(7)) IN.gun = true; if (b(5)) IN.boost = true; if (b(4)) IN.brake = true; if (b(10) || b(6)) IN.back = true; if (edge(0)) IN.msl = true; if (edge(1)) IN.bomb = true; if (edge(2)) IN.flare = true; if (edge(3)) IN.next = true; if (edge(9)) pause(true); if (edge(8)) { CAM.mode = (CAM.mode + 1) % 3; CAM.init = false; } }
+  TOUCH.read(dt);
 }
 
 // =============================================================== SCREENS
 const show = (id) => ['title', 'pause', 'result'].forEach((k) => ($(k).hidden = k !== id));
-function pause(on) { if (GAME.state !== 'play' || GAME.over || on === GAME.paused) return; GAME.paused = on; keys.clear(); show(on ? 'pause' : null); $('pause-obj').textContent = GAME.objective; if (on) { SND.gun(0); SND.lock(0); document.exitPointerLock?.(); $('resume').focus(); } else { closeSheet(); lockMouse(); } }
-function openSheet(id) { UI.open = id; $(id).hidden = false; syncOpts(); $(id).querySelector('button')?.focus(); } function closeSheet() { if (UI.open) $(UI.open).hidden = true; UI.open = null; }
+function pause(on) { if (GAME.state !== 'play' || GAME.over || on === GAME.paused) return; GAME.paused = on; keys.clear(); TOUCH.clear(); show(on ? 'pause' : null); $('pause-obj').textContent = GAME.objective; if (on) { SND.gun(0); SND.lock(0); document.exitPointerLock?.(); $('resume').focus(); } else { closeSheet(); lockMouse(); AUDIO.ctx?.resume?.(); } }
+function openSheet(id) { UI.open = id; $(id).hidden = false; syncOpts(); if (id === 'help') HELP.draw(); $(id).querySelector(id === 'help' ? 'h2' : 'button')?.focus(); } function closeSheet() { if (UI.open) $(UI.open).hidden = true; UI.open = null; }
 const wake = async () => { AUDIO.vol = OPT.vol; await AUDIO.init(); SND.init(); };
 function begin(mode) { wake(); show(null); closeSheet(); POST.fade = 1; IN.mouse = true; UI.last = mode; startMode(mode); lockMouse(); document.activeElement?.blur(); }
 function toMenu() { GAME.mode = 'menu'; clearWorld(); clearRace(); Object.assign(GAME, { state: 'menu', paused: false, over: null, radio: [], feed: [], trig: [], slowT: 0, arena: null, count: 0, near: 0 }); GAME.s = 1200; resetPlayer(1200); CAM.shot = null; POST.fade = 1; POST.dmgT = 0; document.exitPointerLock?.(); syncBest(); show('title'); }
@@ -2580,8 +2732,8 @@ document.addEventListener('click', (e) => { const b = e.target.closest('button')
 document.addEventListener('input', (e) => { const k = e.target.dataset?.opt; if (k) setOpt(k, e.target.type === 'checkbox' ? e.target.checked : +e.target.value); });
 
 // =============================================================== QUALITY: fixed presets, or a scale that follows the measured frame time
-const PRE = { low: [1, 0, 0.62], mid: [1, 2, 0.85], high: [1.5, 4, 1] }; const FT = { acc: 0, n: 0, hold: 0, bad: 0 };
-function applyQuality() { const [d, m, s] = PRE[OPT.quality] || [1.25, 4, 1]; QUAL.dpr = d; QUAL.msaa = m; POST.scale = s; sizePost(true); }
+const PRE = PHONE ? { low: [1.25, 0, 0.85], mid: [1.5, 2, 1], high: [2.25, 4, 1] } : { low: [1, 0, 0.62], mid: [1, 2, 0.85], high: [1.5, 4, 1] }; const FT = { acc: 0, n: 0, hold: 0, bad: 0 };
+function applyQuality() { const [d, m, s] = PRE[OPT.quality] || (PHONE ? [2, 2, 0.72] : [1.25, 4, 1]); QUAL.dpr = d; QUAL.msaa = m; POST.scale = s; sizePost(true); }
 function adapt(raw) { if (OPT.quality !== 'auto' || document.hidden || raw > 0.25) return; FT.acc += raw; if (++FT.n < 60) return; const ms = FT.acc / FT.n * 1000; FT.acc = FT.n = 0; FT.ms = ms; if (ms > 21 && POST.scale > 0.55) { POST.scale = Math.max(0.55, POST.scale * (ms > 30 ? 0.8 : 0.9)); if (ms > 30 && QUAL.msaa > 2) QUAL.msaa = 2; FT.hold = 20; sizePost(true); } else if (ms < 17.2 && POST.scale < 1 && --FT.hold < 0) { POST.scale = Math.min(1, POST.scale * 1.08); FT.hold = 20; sizePost(true); } }
 
 // =============================================================== FRAME
@@ -2598,7 +2750,7 @@ function frame(now) {
   requestAnimationFrame(frame); const raw = Math.min(1, (now - lastT) / 1000); lastT = now; if (UI.busy || UI.manual) return; adapt(raw); step(Math.min(raw, 0.05), now / 1000); }
 function step(real, clock) {
   let dt = GAME.paused ? 0 : real; if (GAME.slowT > 0) { GAME.slowT -= real; GAME.slow = damp(GAME.slow, 0.3, 10, real); } else GAME.slow = damp(GAME.slow, 1, 4, real); dt *= GAME.slow; if (GAME.count > 0 && !GAME.paused) { stepRace(dt); GAME.time += dt; }
-  if (!GAME.paused) readInput(); const run = dt > 0 && !(GAME.count > 0), n = dt > 0.021 ? 2 : 1;
+  TOUCH.sync(); if (!GAME.paused) readInput(real); const run = dt > 0 && !(GAME.count > 0), n = dt > 0.021 ? 2 : 1;
   TR.begin(); if (run) for (let i = 0; i < n; i++) { if (i) TR.begin(); sim(dt / n); }
   // copy the flight state into the airframe animation
   const g = P.v * P.q / 9.81 * 0.45 + P.up.y; J.pos.copy(P.pos); J.quat.copy(P.quat); J.vel.copy(P.vel); J.v = P.v; J.n = damp(J.n, g, 8, dt); J.aoa = 2 + Math.max(0, J.n - 1) * 1.7; J.p = P.p; J.q = P.q * 0.5; J.r = P.r; J.ab = P.ab; J.thr = damp(J.thr, IN.brake ? 0.35 : IN.boost && P.ab > 0.1 ? 0.85 : 0.72, 5, dt); animateJet(dt, GAME.time);
@@ -2621,13 +2773,13 @@ function step(real, clock) {
 }
 // =============================================================== BOOT
 (async () => {
-  if (!renderer.capabilities.isWebGL2) throw new Error('WebGL2 를 지원하지 않는 브라우저입니다.');
+  if (!renderer.capabilities.isWebGL2) throw new Error('WebGL2 를 지원하지 않는 브라우저입니다.'); if (!FRT) throw new Error('이 기기의 그래픽 칩은 지형 계산을 지원하지 않습니다.');
   loadMsg('바위 사진을 푸는 중', 0.08); await nextFrame(); await loadImages(); loadMsg('협곡을 깎는 중', 0.3); await nextFrame(); await buildHeight(); loadMsg('햇빛을 계산하는 중', 0.6); await nextFrame();
   buildSky(); buildTerrain(); buildWater(); buildScatter(); buildPieces(); buildMap(); applyTime(QS.get('time') || OPT.time); await bakeLight(0.6, 0.85); applyQuality(); sizeHud(); loadMsg('기체를 점검하는 중', 0.92); await nextFrame();
   try { await Promise.race([Promise.all([document.fonts.load("600 20px 'Saira Semi Condensed'", '0123'), document.fonts.load("600 20px 'Pretendard Variable'", '협곡')]), new Promise((r) => setTimeout(r, 1500))]); } catch (e) { /* system font */ }
   // compile the effect and model shaders before play so the first explosion does not stall
   const warm = ['truck', 'fighter', 'heli', 'missile', 'bunker'].map((k) => { const m = MODEL[k](); m.position.copy(P.pos); scene.add(m); return m; }); trails[0].start().push(V3(), 0); PT.add(0, 0, 0, 0, 0, 0, 0.1, 1, 1, 1, 1, 1, 1); TR.begin(); TR.line(0, 0, 0, 1, 1, 1, 1, 1, 1, 1); TR.end(); renderer.compile(scene, camera); warm.forEach((m) => scene.remove(m));
-  toMenu(); step(0.016, 0); syncOpts(); $('load').classList.add('done'); setTimeout(() => $('load').remove(), 1000); addEventListener('resize', () => { sizePost(true); sizeHud(); }); requestAnimationFrame((t) => { lastT = t; frame(t); });
+  toMenu(); step(0.016, 0); syncOpts(); $('load').classList.add('done'); setTimeout(() => $('load').remove(), 1000); relayout(); addEventListener('resize', relayout); addEventListener('orientationchange', () => setTimeout(relayout, 250)); requestAnimationFrame((t) => { lastT = t; frame(t); });
   if (QS.has('dev')) window.__ev = (s) => eval(s); window.__ready = true;
 })().catch((e) => { console.error(e.stack || e); $('load-msg').textContent = '실행하지 못했습니다. ' + (e.message || e); window.__err = String(e); });
 </script>

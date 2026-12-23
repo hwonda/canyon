@@ -15,7 +15,7 @@ const segDist = (a, b, p) => { const abx = b.x - a.x, aby = b.y - a.y, abz = b.z
 const rotToward = (d, g, a) => { const c = clamp(d.dot(g), -1, 1), an = Math.acos(c); if (an < 1e-4) return d; if (an <= a) return d.copy(g); T4.crossVectors(d, g); if (T4.lengthSq() < 1e-8) T4.set(0, 1, 0); T4.normalize(); return d.applyAxisAngle(T4, a).normalize(); };
 
 // ---------------------------------------------------------------- messages and score
-const radio = (who, txt, dur) => { if (GAME.mode === 'menu') return; GAME.radio.push({ who, txt, dur: dur || 2.2 + txt.length * 0.085, t: 0 }); if (GAME.radio.length > 4) GAME.radio.splice(1, GAME.radio.length - 4); };
+const radio = (who, txt, dur) => { if (GAME.mode === 'menu') return; if (TOUCH.on) txt = txt.replace(/\([GX]\)/, ''); GAME.radio.push({ who, txt, dur: dur || 2.2 + txt.length * 0.085, t: 0 }); if (GAME.radio.length > 4) GAME.radio.splice(1, GAME.radio.length - 4); };
 const feed = (txt, pts = 0, col = '#fff') => { GAME.feed.unshift({ txt, pts, col, t: 0 }); if (GAME.feed.length > 6) GAME.feed.pop(); };
 function addScore(pts, txt, chain = true, col) { if (GAME.over) return; if (chain) { GAME.combo = Math.min(10, GAME.combo + 1); GAME.comboT = 7; GAME.best = Math.max(GAME.best, GAME.combo); } const m = chain ? 1 + (GAME.combo - 1) * 0.25 : 1, v = Math.round(pts * m * GAME.D.mult / 10) * 10; GAME.score += v; feed(txt + (chain && GAME.combo > 1 ? `  ×${m.toFixed(2).replace(/0$/, '')}` : ''), v, col); }
 
@@ -37,7 +37,7 @@ function steer(dt) { // desired body rates from the mouse aim point or from the 
     p = clamp(e * 5.5, -4.4, 4.4); q = clamp(Math.atan2(l.y, Math.max(l.x, 0.05)) * 5.2, -qm * 0.75, qm * 1.1); r = clamp(-Math.atan2(l.z, Math.max(l.x, 0.05)) * 1.6, -0.3, 0.3);
   }
   // recovery assist: lean away from rock that the flight path is about to meet
-  const A = GAME.D.assist; if (A > 0 && !P.dead) for (const t of [0.45, 0.9, 1.4]) { T2.copy(P.pos).addScaledVector(P.vel, t); const c = T2.y - Math.max(0, sampleH(T2.x, T2.z)); if (c < 15) { normalAt(T2.x, T2.z, T3); T3.y = Math.max(T3.y, 0.25); const w = T4.crossVectors(P.fwd, T3).multiplyScalar(A * clamp((15 - c) / 40, 0.1, 1) * (1.15 - t * 0.45)).applyQuaternion(QA.copy(P.quat).invert()); q += w.z * 1.2; r += w.y * 0.6; if (IN.mouse && !kb) P.aim.addScaledVector(T3, 0.35 * A * dt).normalize(); break; } }
+  const A = GAME.D.assist * (TOUCH.on ? 1.6 : 1); if (A > 0 && !P.dead) for (const t of [0.45, 0.9, 1.4]) { T2.copy(P.pos).addScaledVector(P.vel, t); const c = T2.y - Math.max(0, sampleH(T2.x, T2.z)); if (c < 15) { normalAt(T2.x, T2.z, T3); T3.y = Math.max(T3.y, 0.25); const w = T4.crossVectors(P.fwd, T3).multiplyScalar(A * clamp((15 - c) / 40, 0.1, 1) * (1.15 - t * 0.45)).applyQuaternion(QA.copy(P.quat).invert()); q += w.z * 1.2; r += w.y * 0.6; if (IN.mouse && !kb) P.aim.addScaledVector(T3, 0.35 * A * dt).normalize(); break; } }
   P.p = damp(P.p, p, 9, dt); P.q = damp(P.q, q, 7, dt); P.r = damp(P.r, r, 6, dt);
 }
 // hands-off flight along the river until the player first steers (start of a run, and after a respawn)
@@ -87,7 +87,7 @@ function stepWeapons(dt) {
   if (firing) { P.heat += 0.20 * dt; if (P.heat >= 1) { P.jam = true; SND.beep(220, 0.25, 0.1); }
     while (P.gunT <= 0) { P.gunT += 0.026; const o = T1.copy(P.pos).addScaledVector(P.fwd, 8.5).addScaledVector(P.up, 0.6); const d = T2.copy(P.fwd);
       // slight pull of the stream toward the lead point of whatever sits near the gun line
-      let be = null, ba = 0.052 * GAME.D.magnet; for (const e of E) { if (e.dead || e.noAim) continue; leadPoint(e, o, BSPD + P.v, T3).sub(o); const L = T3.length(); if (L > 1900) continue; const a = Math.acos(clamp(T3.dot(P.fwd) / L, -1, 1)); if (a < ba) { ba = a; be = T3.clone().divideScalar(L); } } if (be) d.lerp(be, 0.8).normalize();
+      let be = null, ba = 0.052 * GAME.D.magnet * (TOUCH.on ? 1.7 : 1); for (const e of E) { if (e.dead || e.noAim) continue; leadPoint(e, o, BSPD + P.v, T3).sub(o); const L = T3.length(); if (L > 1900) continue; const a = Math.acos(clamp(T3.dot(P.fwd) / L, -1, 1)); if (a < ba) { ba = a; be = T3.clone().divideScalar(L); } } if (be) d.lerp(be, 0.8).normalize();
       d.x += rnd(-1, 1) * 0.0035; d.y += rnd(-1, 1) * 0.0035; d.z += rnd(-1, 1) * 0.0035; fireBullet(o, d, BSPD + P.v, true, 5.5); GAME.shots++; shake(0.012);
       if (Math.random() < 0.3) PT.add(o.x, o.y, o.z, P.vel.x * 0.9, P.vel.y * 0.9 + 2, P.vel.z * 0.9, 0.25, 0.4, 1.6, 0.5, 0.48, 0.45, 0.35, 0.5, 0.5); }
     flashGun = 1; } else P.gunT = Math.max(P.gunT, 0);

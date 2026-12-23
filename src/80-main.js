@@ -1,11 +1,11 @@
 // =============================================================== INPUT
 const keys = new Set(); const UI = { open: null, hideHud: false, busy: false };
 const playing = () => GAME.state === 'play' && !GAME.paused && !GAME.over;
-const lockMouse = () => { try { const p = canvas.requestPointerLock?.({ unadjustedMovement: true }); p?.catch?.(() => { try { canvas.requestPointerLock()?.catch?.(() => {}); } catch (e) { /* not allowed yet */ } }); } catch (e) { /* not allowed yet */ } };
+const lockMouse = () => { if (TOUCH.on) return TOUCH.full(); try { const p = canvas.requestPointerLock?.({ unadjustedMovement: true }); p?.catch?.(() => { try { canvas.requestPointerLock()?.catch?.(() => {}); } catch (e) { /* not allowed yet */ } }); } catch (e) { /* not allowed yet */ } };
 document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && playing()) pause(true); });
-addEventListener('mousemove', (e) => { if (!playing() || P.dead || Math.abs(e.movementX) > 400 || Math.abs(e.movementY) > 400) return; if (P.guide && (GAME.count > 0 || performance.now() - P.g0 < 700)) return; if (P.guide && (P.gm += Math.abs(e.movementX) + Math.abs(e.movementY)) < 40) return; P.guide = false; IN.mouse = true; const k = 0.00135 * OPT.sens * (camera.fov / 65); T1.set(1, 0, 0).applyQuaternion(camera.quaternion); T2.set(0, 1, 0).applyQuaternion(camera.quaternion); if (IN.back) return;
+addEventListener('mousemove', (e) => { if (TOUCH.on || !playing() || P.dead || Math.abs(e.movementX) > 400 || Math.abs(e.movementY) > 400) return; if (P.guide && (GAME.count > 0 || performance.now() - P.g0 < 700)) return; if (P.guide && (P.gm += Math.abs(e.movementX) + Math.abs(e.movementY)) < 40) return; P.guide = false; IN.mouse = true; const k = 0.00135 * OPT.sens * (camera.fov / 65); T1.set(1, 0, 0).applyQuaternion(camera.quaternion); T2.set(0, 1, 0).applyQuaternion(camera.quaternion); if (IN.back) return;
   P.aim.applyAxisAngle(T2, -e.movementX * k).applyAxisAngle(T1, -e.movementY * k * (OPT.invert ? -1 : 1)); const a = Math.acos(clamp(P.aim.dot(P.fwd), -1, 1)), m = CAM.mode === 2 ? 0.5 : 0.62; if (a > m) { T1.copy(P.fwd); P.aim.copy(rotToward(T1, P.aim, m)); } P.aim.normalize(); });
-addEventListener('mousedown', (e) => { if (!playing() || e.target !== canvas) return; if (!document.pointerLockElement) { lockMouse(); } if (e.button === 0) keys.add('LMB'); if (e.button === 2) IN.msl = true; });
+addEventListener('mousedown', (e) => { if (TOUCH.on || !playing() || e.target !== canvas) return; if (!document.pointerLockElement) { lockMouse(); } if (e.button === 0) keys.add('LMB'); if (e.button === 2) IN.msl = true; });
 addEventListener('mouseup', (e) => { if (e.button === 0) keys.delete('LMB'); }); addEventListener('contextmenu', (e) => e.preventDefault());
 addEventListener('keydown', (e) => {
   if (['Space', 'ArrowUp', 'ArrowDown', 'Tab'].includes(e.code) && playing()) e.preventDefault(); if (e.repeat) return;
@@ -14,17 +14,18 @@ addEventListener('keydown', (e) => {
 });
 addEventListener('keyup', (e) => keys.delete(e.code)); addEventListener('blur', () => { keys.clear(); if (playing() && !QS.has('dev')) pause(true); });
 const padPrev = {};
-function readInput() {
+function readInput(dt) {
   if (GAME.mode === 'menu' || GAME.over || UI.bot) return; const K = (...a) => a.some((k) => keys.has(k)) ? 1 : 0, iv = OPT.invert ? -1 : 1;
   IN.pitch = (K('KeyS', 'ArrowDown') - K('KeyW', 'ArrowUp')); IN.roll = K('KeyD', 'ArrowRight') - K('KeyA', 'ArrowLeft'); IN.yaw = 0; IN.boost = !!K('ShiftLeft', 'ShiftRight'); IN.brake = !!K('KeyQ'); IN.gun = !!K('LMB', 'Space'); IN.back = !!K('KeyB');
   const g = [...(navigator.getGamepads?.() || [])].find((p) => p && p.connected && p.mapping === 'standard'); if (g) { const dz = (v) => (Math.abs(v) < 0.14 ? 0 : (v - Math.sign(v) * 0.14) / 0.86), b = (i) => g.buttons[i]?.value > 0.4, edge = (i) => { const n = b(i), r = n && !padPrev[i]; padPrev[i] = n; return r; }, r = dz(g.axes[0]), p = dz(g.axes[1]);
     if (r || p) { IN.roll = r; IN.pitch = p * iv; IN.mouse = false; } if (b(7)) IN.gun = true; if (b(5)) IN.boost = true; if (b(4)) IN.brake = true; if (b(10) || b(6)) IN.back = true; if (edge(0)) IN.msl = true; if (edge(1)) IN.bomb = true; if (edge(2)) IN.flare = true; if (edge(3)) IN.next = true; if (edge(9)) pause(true); if (edge(8)) { CAM.mode = (CAM.mode + 1) % 3; CAM.init = false; } }
+  TOUCH.read(dt);
 }
 
 // =============================================================== SCREENS
 const show = (id) => ['title', 'pause', 'result'].forEach((k) => ($(k).hidden = k !== id));
-function pause(on) { if (GAME.state !== 'play' || GAME.over || on === GAME.paused) return; GAME.paused = on; keys.clear(); show(on ? 'pause' : null); $('pause-obj').textContent = GAME.objective; if (on) { SND.gun(0); SND.lock(0); document.exitPointerLock?.(); $('resume').focus(); } else { closeSheet(); lockMouse(); } }
-function openSheet(id) { UI.open = id; $(id).hidden = false; syncOpts(); $(id).querySelector('button')?.focus(); } function closeSheet() { if (UI.open) $(UI.open).hidden = true; UI.open = null; }
+function pause(on) { if (GAME.state !== 'play' || GAME.over || on === GAME.paused) return; GAME.paused = on; keys.clear(); TOUCH.clear(); show(on ? 'pause' : null); $('pause-obj').textContent = GAME.objective; if (on) { SND.gun(0); SND.lock(0); document.exitPointerLock?.(); $('resume').focus(); } else { closeSheet(); lockMouse(); AUDIO.ctx?.resume?.(); } }
+function openSheet(id) { UI.open = id; $(id).hidden = false; syncOpts(); if (id === 'help') HELP.draw(); $(id).querySelector(id === 'help' ? 'h2' : 'button')?.focus(); } function closeSheet() { if (UI.open) $(UI.open).hidden = true; UI.open = null; }
 const wake = async () => { AUDIO.vol = OPT.vol; await AUDIO.init(); SND.init(); };
 function begin(mode) { wake(); show(null); closeSheet(); POST.fade = 1; IN.mouse = true; UI.last = mode; startMode(mode); lockMouse(); document.activeElement?.blur(); }
 function toMenu() { GAME.mode = 'menu'; clearWorld(); clearRace(); Object.assign(GAME, { state: 'menu', paused: false, over: null, radio: [], feed: [], trig: [], slowT: 0, arena: null, count: 0, near: 0 }); GAME.s = 1200; resetPlayer(1200); CAM.shot = null; POST.fade = 1; POST.dmgT = 0; document.exitPointerLock?.(); syncBest(); show('title'); }
@@ -37,8 +38,8 @@ document.addEventListener('click', (e) => { const b = e.target.closest('button')
 document.addEventListener('input', (e) => { const k = e.target.dataset?.opt; if (k) setOpt(k, e.target.type === 'checkbox' ? e.target.checked : +e.target.value); });
 
 // =============================================================== QUALITY: fixed presets, or a scale that follows the measured frame time
-const PRE = { low: [1, 0, 0.62], mid: [1, 2, 0.85], high: [1.5, 4, 1] }; const FT = { acc: 0, n: 0, hold: 0, bad: 0 };
-function applyQuality() { const [d, m, s] = PRE[OPT.quality] || [1.25, 4, 1]; QUAL.dpr = d; QUAL.msaa = m; POST.scale = s; sizePost(true); }
+const PRE = PHONE ? { low: [1.25, 0, 0.85], mid: [1.5, 2, 1], high: [2.25, 4, 1] } : { low: [1, 0, 0.62], mid: [1, 2, 0.85], high: [1.5, 4, 1] }; const FT = { acc: 0, n: 0, hold: 0, bad: 0 };
+function applyQuality() { const [d, m, s] = PRE[OPT.quality] || (PHONE ? [2, 2, 0.72] : [1.25, 4, 1]); QUAL.dpr = d; QUAL.msaa = m; POST.scale = s; sizePost(true); }
 function adapt(raw) { if (OPT.quality !== 'auto' || document.hidden || raw > 0.25) return; FT.acc += raw; if (++FT.n < 60) return; const ms = FT.acc / FT.n * 1000; FT.acc = FT.n = 0; FT.ms = ms; if (ms > 21 && POST.scale > 0.55) { POST.scale = Math.max(0.55, POST.scale * (ms > 30 ? 0.8 : 0.9)); if (ms > 30 && QUAL.msaa > 2) QUAL.msaa = 2; FT.hold = 20; sizePost(true); } else if (ms < 17.2 && POST.scale < 1 && --FT.hold < 0) { POST.scale = Math.min(1, POST.scale * 1.08); FT.hold = 20; sizePost(true); } }
 
 // =============================================================== FRAME
@@ -55,7 +56,7 @@ function frame(now) {
   requestAnimationFrame(frame); const raw = Math.min(1, (now - lastT) / 1000); lastT = now; if (UI.busy || UI.manual) return; adapt(raw); step(Math.min(raw, 0.05), now / 1000); }
 function step(real, clock) {
   let dt = GAME.paused ? 0 : real; if (GAME.slowT > 0) { GAME.slowT -= real; GAME.slow = damp(GAME.slow, 0.3, 10, real); } else GAME.slow = damp(GAME.slow, 1, 4, real); dt *= GAME.slow; if (GAME.count > 0 && !GAME.paused) { stepRace(dt); GAME.time += dt; }
-  if (!GAME.paused) readInput(); const run = dt > 0 && !(GAME.count > 0), n = dt > 0.021 ? 2 : 1;
+  TOUCH.sync(); if (!GAME.paused) readInput(real); const run = dt > 0 && !(GAME.count > 0), n = dt > 0.021 ? 2 : 1;
   TR.begin(); if (run) for (let i = 0; i < n; i++) { if (i) TR.begin(); sim(dt / n); }
   // copy the flight state into the airframe animation
   const g = P.v * P.q / 9.81 * 0.45 + P.up.y; J.pos.copy(P.pos); J.quat.copy(P.quat); J.vel.copy(P.vel); J.v = P.v; J.n = damp(J.n, g, 8, dt); J.aoa = 2 + Math.max(0, J.n - 1) * 1.7; J.p = P.p; J.q = P.q * 0.5; J.r = P.r; J.ab = P.ab; J.thr = damp(J.thr, IN.brake ? 0.35 : IN.boost && P.ab > 0.1 ? 0.85 : 0.72, 5, dt); animateJet(dt, GAME.time);
@@ -78,12 +79,12 @@ function step(real, clock) {
 }
 // =============================================================== BOOT
 (async () => {
-  if (!renderer.capabilities.isWebGL2) throw new Error('WebGL2 를 지원하지 않는 브라우저입니다.');
+  if (!renderer.capabilities.isWebGL2) throw new Error('WebGL2 를 지원하지 않는 브라우저입니다.'); if (!FRT) throw new Error('이 기기의 그래픽 칩은 지형 계산을 지원하지 않습니다.');
   loadMsg('바위 사진을 푸는 중', 0.08); await nextFrame(); await loadImages(); loadMsg('협곡을 깎는 중', 0.3); await nextFrame(); await buildHeight(); loadMsg('햇빛을 계산하는 중', 0.6); await nextFrame();
   buildSky(); buildTerrain(); buildWater(); buildScatter(); buildPieces(); buildMap(); applyTime(QS.get('time') || OPT.time); await bakeLight(0.6, 0.85); applyQuality(); sizeHud(); loadMsg('기체를 점검하는 중', 0.92); await nextFrame();
   try { await Promise.race([Promise.all([document.fonts.load("600 20px 'Saira Semi Condensed'", '0123'), document.fonts.load("600 20px 'Pretendard Variable'", '협곡')]), new Promise((r) => setTimeout(r, 1500))]); } catch (e) { /* system font */ }
   // compile the effect and model shaders before play so the first explosion does not stall
   const warm = ['truck', 'fighter', 'heli', 'missile', 'bunker'].map((k) => { const m = MODEL[k](); m.position.copy(P.pos); scene.add(m); return m; }); trails[0].start().push(V3(), 0); PT.add(0, 0, 0, 0, 0, 0, 0.1, 1, 1, 1, 1, 1, 1); TR.begin(); TR.line(0, 0, 0, 1, 1, 1, 1, 1, 1, 1); TR.end(); renderer.compile(scene, camera); warm.forEach((m) => scene.remove(m));
-  toMenu(); step(0.016, 0); syncOpts(); $('load').classList.add('done'); setTimeout(() => $('load').remove(), 1000); addEventListener('resize', () => { sizePost(true); sizeHud(); }); requestAnimationFrame((t) => { lastT = t; frame(t); });
+  toMenu(); step(0.016, 0); syncOpts(); $('load').classList.add('done'); setTimeout(() => $('load').remove(), 1000); relayout(); addEventListener('resize', relayout); addEventListener('orientationchange', () => setTimeout(relayout, 250)); requestAnimationFrame((t) => { lastT = t; frame(t); });
   if (QS.has('dev')) window.__ev = (s) => eval(s); window.__ready = true;
 })().catch((e) => { console.error(e.stack || e); $('load-msg').textContent = '실행하지 못했습니다. ' + (e.message || e); window.__err = String(e); });
