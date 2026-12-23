@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>붉은 협곡</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@500;600;700&display=swap">
+<style>/*STYLE*/</style>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
+</head>
+<body>
+<canvas id="c"></canvas><canvas id="hud"></canvas>
+
+<div id="load"><div class="load-in"><h1>붉은 협곡</h1><p id="load-msg">불러오는 중</p><div class="track"><i id="load-fill"></i></div></div></div>
+
+<main id="title" class="screen" hidden>
+  <header><h1>붉은 협곡</h1><p>능선 위에는 미사일이 기다립니다. 협곡 바닥으로 숨어 60 km를 날아가 요새를 무너뜨리십시오.</p></header>
+  <nav id="modes" aria-label="게임 모드">
+    <button data-mode="strike"><b>붉은 요새 작전</b><span>7개 구역, 지상 표적과 공중전, 보스 결전</span><em data-best="strike"></em></button>
+    <button data-mode="race"><b>협곡 레이스</b><span>관문을 통과하며 내 최고 기록과 경주</span><em data-best="race"></em></button>
+    <button data-mode="survive"><b>분지 공중전</b><span>끝없이 몰려오는 적기를 버티기</span><em data-best="survive"></em></button>
+    <button data-mode="free"><b>자유 비행</b><span>적 없이 풍경과 저공 비행을 즐기기</span><em></em></button>
+  </nav>
+  <footer><button class="text" data-open="settings">설정</button><button class="text" data-open="help">조작법</button></footer>
+</main>
+
+<section id="pause" class="screen dim" hidden>
+  <div class="col"><h2>일시 정지</h2><p id="pause-obj"></p>
+  <button class="big" id="resume">계속하기</button><button class="text" id="restart">처음부터 다시</button><button class="text" data-open="settings">설정</button><button class="text" data-open="help">조작법</button><button class="text" id="quit">메인 화면</button></div>
+</section>
+
+<section id="result" class="screen" hidden>
+  <div class="col"><h2 id="r-title"></h2><p id="r-sub"></p><div class="r-body"><div id="r-rank"></div><dl id="r-rows"></dl></div>
+  <button class="big" id="again">다시 하기</button><button class="text" id="home">메인 화면</button></div>
+</section>
+
+<section id="settings" class="sheet" hidden><div class="panel"><h2>설정</h2>
+  <div class="row"><span>난이도</span><div class="seg" data-opt="diff"><button data-v="easy">쉬움</button><button data-v="normal">보통</button><button data-v="hard">어려움</button></div></div>
+  <p class="note" id="diff-note"></p>
+  <div class="row"><span>시간대</span><div class="seg" data-opt="time"><button data-v="dusk">해 질 녘</button><button data-v="day">한낮</button></div></div>
+  <div class="row"><span>화질</span><div class="seg" data-opt="quality"><button data-v="auto">자동</button><button data-v="low">낮음</button><button data-v="mid">중간</button><button data-v="high">높음</button></div></div>
+  <label class="row"><span>마우스 감도</span><input type="range" data-opt="sens" min="0.3" max="2.5" step="0.05"></label>
+  <label class="row"><span>상하 반전</span><input type="checkbox" data-opt="invert"></label>
+  <label class="row"><span>전체 음량</span><input type="range" data-opt="vol" min="0" max="1" step="0.02"></label>
+  <label class="row"><span>음악</span><input type="range" data-opt="music" min="0" max="1" step="0.02"></label>
+  <button class="big" data-close>닫기</button></div></section>
+
+<section id="help" class="sheet" hidden><div class="panel"><h2>조작법</h2>
+  <dl class="keys">
+    <dt>마우스</dt><dd>노란 원을 움직이면 기체가 따라갑니다</dd>
+    <dt><kbd>A</kbd> <kbd>D</kbd> <kbd>W</kbd> <kbd>S</kbd></dt><dd>선회, 기수 내리기, 기수 올리기 (방향키도 같음)</dd>
+    <dt>왼쪽 버튼, <kbd>Space</kbd></dt><dd>기총</dd>
+    <dt>오른쪽 버튼, <kbd>F</kbd></dt><dd>미사일. 표적 테두리가 붉어지면 유도됩니다</dd>
+    <dt><kbd>G</kbd></dt><dd>폭탄. 하늘색 원에 떨어집니다</dd>
+    <dt><kbd>X</kbd></dt><dd>플레어. 날아오는 미사일을 속입니다</dd>
+    <dt><kbd>Shift</kbd></dt><dd>애프터버너. 벽과 지면 가까이 날면 빨리 찹니다</dd>
+    <dt><kbd>Q</kbd></dt><dd>감속. 급선회하거나 적을 앞으로 보낼 때</dd>
+    <dt><kbd>R</kbd></dt><dd>표적 바꾸기</dd>
+    <dt><kbd>C</kbd> <kbd>B</kbd></dt><dd>시점 바꾸기, 뒤 보기</dd>
+    <dt><kbd>Esc</kbd> <kbd>M</kbd></dt><dd>일시 정지, 소리 끄기</dd>
+    <dt>게임패드</dt><dd>왼쪽 스틱 조종, RT 기총, A 미사일, B 폭탄, X 플레어, LB 감속, RB 애프터버너</dd>
+  </dl><button class="big" data-close>닫기</button></div></section>
+
+<noscript>이 게임은 자바스크립트가 필요합니다.</noscript>
+<script src="assets/gfx.js"></script>
+<script type="module">/*SCRIPT*/</script>
+</body></html>
