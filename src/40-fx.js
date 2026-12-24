@@ -25,7 +25,7 @@ const PT = (() => {
   const key = new Float32Array(N), ord = new Uint16Array(N);
   return {
     get n() { return n; },
-    add(x, y, z, vx, vy, vz, life, s0, s1, r, gg, b, a, heat = 0, drag = 1, grav = 0) { if (n >= N) { const k = (Math.random() * N) | 0; n--; d.copyWithin(k * F, n * F, n * F + F); } const o = n++ * F; d.set([x, y, z, vx, vy, vz, 0, life, s0, s1, r, gg, b, a, heat, 0, drag, grav, Math.random(), Math.random() * 6.28], o); },
+    add(x, y, z, vx, vy, vz, life, s0, s1, r, gg, b, a, heat = 0, drag = 1, grav = 0, age = 0) { if (n >= N) { const k = (Math.random() * N) | 0; n--; d.copyWithin(k * F, n * F, n * F + F); } const o = n++ * F; d.set([x, y, z, vx, vy, vz, age, life, s0, s1, r, gg, b, a, heat, 0, drag, grav, Math.random(), Math.random() * 6.28], o); },
     step(dt) { for (let i = 0; i < n; i++) { const o = i * F; d[o + 6] += dt; if (d[o + 6] >= d[o + 7]) { n--; if (i < n) d.copyWithin(o, n * F, n * F + F); i--; continue; } const k = Math.exp(-d[o + 16] * dt); d[o + 3] *= k; d[o + 4] = d[o + 4] * k + d[o + 17] * dt; d[o + 5] *= k; d[o] += d[o + 3] * dt; d[o + 1] += d[o + 4] * dt; d[o + 2] += d[o + 5] * dt; } },
     draw(cam) {
       cam.getWorldDirection(_tip); const cx = cam.position.x, cy = cam.position.y, cz = cam.position.z;
@@ -52,6 +52,17 @@ const TR = (() => {
     step(dt) { for (let i = sparks.length - 1; i >= 0; i--) { const s = sparks[i]; s.t += dt; if (s.t > s.life) { sparks[i] = sparks[sparks.length - 1]; sparks.pop(); continue; } s.vy -= 14 * dt; const k = Math.exp(-0.7 * dt); s.vx *= k; s.vy *= k; s.vz *= k; s.x += s.vx * dt; s.y += s.vy * dt; s.z += s.vz * dt; } },
     end() { for (const s of sparks) { const f = 1 - s.t / s.life; this.line(s.x - s.vx * 0.035, s.y - s.vy * 0.035, s.z - s.vz * 0.035, s.x, s.y, s.z, s.w, s.col[0] * f, s.col[1] * f * f, s.col[2] * f * f); } g.instanceCount = c; mesh.visible = c > 0; aA.needsUpdate = aB.needsUpdate = aC.needsUpdate = true; },
     clear() { sparks.length = 0; } };
+})();
+
+// =============================================================== GLOWS: round burning lights (flares and the embers they shed)
+const GLOW = (() => {
+  const N = 420, g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]);
+  const aA = new THREE.InstancedBufferAttribute(new Float32Array(N * 4), 4), aB = new THREE.InstancedBufferAttribute(new Float32Array(N), 1); aA.setUsage(THREE.DynamicDrawUsage); aB.setUsage(THREE.DynamicDrawUsage); g.setAttribute('aA', aA); g.setAttribute('aB', aB);
+  const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    vertexShader: 'attribute vec4 aA; attribute float aB; varying vec2 vQ; varying float vB; void main(){ vec4 p = viewMatrix*vec4(aA.xyz, 1.0); vB = aB*smoothstep(2.0, 11.0, -p.z); p.xy += position.xy*(aA.w + 0.004*max(-p.z, 0.0)); vQ = position.xy; gl_Position = projectionMatrix*p; }',
+    fragmentShader: 'varying vec2 vQ; varying float vB; void main(){ float r = length(vQ); if (r > 1.0) discard; float e = 1.0 - r, k = smoothstep(0.24, 0.08, r), s = max(0.0, 1.0 - abs(vQ.y)*16.0)*e*e + max(0.0, 1.0 - abs(vQ.x)*16.0)*e*e*0.6; gl_FragColor = vec4((vec3(16.0, 13.0, 8.5)*k + vec3(5.0, 2.3, 0.7)*pow(e, 4.0) + vec3(3.0, 1.7, 0.8)*s)*vB, 1.0); }' });
+  const mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; mesh.renderOrder = 8; scene.add(mesh); let c = 0;
+  return { begin() { c = 0; }, add(p, size, k) { if (c >= N) return; aA.array.set([p.x, p.y, p.z, size], c * 4); aB.array[c++] = k; }, end() { g.instanceCount = c; mesh.visible = c > 0; aA.needsUpdate = aB.needsUpdate = true; } };
 })();
 
 // =============================================================== SMOKE TRAILS
@@ -93,6 +104,19 @@ function explode(p, S = 1, o = {}) { // S = 1 about a 12 m fireball
   if (g) for (let i = 0; i < 10 + 3 * S; i++) { const a = rnd(6.283), v = rnd(30, 62) * Math.sqrt(S); PT.add(p.x, p.y + 1, p.z, Math.cos(a) * v, rnd(1, 5), Math.sin(a) * v, rnd(1.6, 3.2), 1.6 * S, rnd(5, 8) * S, 0.42, 0.27, 0.18, 0.34, 0, 1.7, 0); }
   const q = V3(); for (let i = 0; i < clamp(14 * S, 10, 60); i++) { q.set(rnd(-1, 1), g ? rnd(0.1, 1.3) : rnd(-1, 1), rnd(-1, 1)).normalize().multiplyScalar(rnd(25, 85) * Math.sqrt(S)); q.x += vx * 0.5; q.y += vy * 0.4; q.z += vz * 0.5; TR.spark(p, q, rnd(0.5, 1.7), 0.10 + 0.06 * S); }
   const r = g && rings.find((k) => k.userData.t > 1); if (r) { r.position.copy(p); r.position.y += g ? 1.5 : 0; r.userData.t = 0; r.userData.s = S; r.userData.g = g; r.visible = true; }
+}
+// a round striking the ground: dust thrown along the slope normal, chips of rock, the odd ricochet, and smoke that hangs for a while
+const _in = V3(), _iv = V3();
+function bulletHit(a, b) { // a, b: the bullet's last two positions, either side of the surface
+  let lo = 0, hi = 1; for (let i = 0; i < 5; i++) { const m = (lo + hi) / 2; if (lerp(a.y, b.y, m) < groundH(lerp(a.x, b.x, m), lerp(a.z, b.z, m))) hi = m; else lo = m; }
+  const x = lerp(a.x, b.x, lo), z = lerp(a.z, b.z, lo), y = Math.max(lerp(a.y, b.y, lo), groundH(x, z)), d = camera.position.distanceTo(_iv.set(x, y, z)); if (d > 1900) return;
+  const S = clamp(d / 210, 0.8, 3.2), few = PHONE ? 0.55 : 1; // far hits are drawn larger so that they still read
+  if (sampleH(x, z) < 0.05) { for (let i = 0; i < 3; i++) PT.add(x, 0.4, z, rnd(-2, 2), rnd(12, 26), rnd(-2, 2), rnd(0.6, 1.2), 0.5 * S, rnd(1.6, 3.2) * S, 0.78, 0.79, 0.78, 0.75, 0, 1.4, -14); return; }
+  const n = normalAt(x, z, _in), c = rnd(0.8, 1.15), px = x + n.x * 0.6, py = y + n.y * 0.6, pz = z + n.z * 0.6;
+  for (let i = 0; i < 2; i++) { const v = rnd(12, 34); PT.add(px, py, pz, n.x * v + rnd(-4, 4), n.y * v + rnd(0, 6), n.z * v + rnd(-4, 4), rnd(0.5, 1.0), 0.6 * S, rnd(2.4, 4.4) * S, 0.6 * c, 0.42 * c, 0.3 * c, 0.95, 0, 2.0, -5); }
+  if (Math.random() < 0.5 * few) PT.add(px, py, pz, n.x * 5 + rnd(-1, 2), n.y * 5 + rnd(1, 3), n.z * 5 + rnd(-1, 1), rnd(1.8, 3.4), 1.2 * S, rnd(5, 8.5) * S, 0.5 * c, 0.38 * c, 0.3 * c, 0.6, 0, 1.3, 0.8);
+  for (let i = 0; i < 4 * few; i++) { const v = rnd(12, 34), k = rnd(0.07, 0.2); PT.add(px, py, pz, n.x * v + rnd(-13, 13), n.y * v + rnd(2, 15), n.z * v + rnd(-13, 13), rnd(0.7, 1.4), rnd(0.22, 0.5) * S, 0.2 * S, k, k * 0.62, k * 0.45, 1, 0, 0.3, -24); }
+  if (Math.random() < 0.55) for (let i = 0; i < 2; i++) TR.spark(_iv.set(px, py, pz), { x: n.x * 24 + rnd(-24, 24), y: n.y * 24 + rnd(0, 26), z: n.z * 24 + rnd(-24, 24) }, rnd(0.15, 0.45), 0.07);
 }
 const fires = []; // burning wrecks: emit smoke for a while
 const burn = (p, S, life) => { if (fires.length > 14) fires.shift(); fires.push({ p: p.clone(), S, t: 0, life, e: 0 }); };

@@ -1,8 +1,11 @@
 // =============================================================== GAME STATE
+// assist, clr: how hard and how early the aircraft leans away from rock. turn: turn rate. crash: closing speed at which a scrape becomes a crash.
+// magnet, pull: width of the cone in which rounds bend to a target, and how far. auto: the gun fires by itself inside that cone. autoFlare: flares too
+// fill: afterburner recharge away from rock. reload: how much faster missiles, bombs and flares come back. freeMsl: missiles never run out
 const DIFF = {
-  easy: { name: '쉬움', assist: 1.0, dmg: 0.45, aim: 1.6, eRate: 0.7, mult: 0.7, magnet: 1.5 },
-  normal: { name: '보통', assist: 0.55, dmg: 0.8, aim: 1.0, eRate: 1, mult: 1, magnet: 1 },
-  hard: { name: '어려움', assist: 0, dmg: 1.25, aim: 0.65, eRate: 1.35, mult: 1.5, magnet: 0.6 },
+  easy: { name: '쉬움', assist: 1.3, clr: 26, turn: 1.4, crash: 175, dmg: 0.3, aim: 2, eRate: 0.55, mult: 0.7, magnet: 2.2, pull: 1, auto: true, autoFlare: true, fill: 4, reload: 3, freeMsl: true },
+  normal: { name: '보통', assist: 0.85, clr: 20, turn: 1.2, crash: 125, dmg: 0.6, aim: 1.3, eRate: 0.8, mult: 1, magnet: 1.5, pull: 0.92, auto: true, autoFlare: false, fill: 2.2, reload: 1.7, freeMsl: false },
+  hard: { name: '어려움', assist: 0, clr: 15, turn: 1, crash: 62, dmg: 1.25, aim: 0.65, eRate: 1.35, mult: 1.5, magnet: 0.6, pull: 0.8, auto: false, autoFlare: false, fill: 1, reload: 1, freeMsl: false },
 };
 const GAME = { mode: 'menu', state: 'menu', paused: false, t: 0, time: 0, slow: 1, score: 0, combo: 0, comboT: 0, best: 0, kills: 0, shots: 0, hits: 0, deaths: 0, dmgTaken: 0, s: 0, sMax: 0, objective: '', cp: null, feed: [], radio: [], trig: [], D: DIFF.normal, over: null, near: 0, expo: 0, nearScore: 0, topV: 0, minAgl: 999 };
 const P = { pos: V3(), quat: new THREE.Quaternion(), fwd: V3(1, 0, 0), up: V3(0, 1, 0), right: V3(0, 0, 1), vel: V3(), v: 260, p: 0, q: 0, r: 0, hp: 100, boost: 100, ab: 0, aim: V3(1, 0, 0), kb: 0, hold: null, dead: 0, gun: 0, heat: 0, jam: false, gunT: 0, msl: 6, mslT: 0, side: 1, bomb: 2, bombT: 0, flare: 3, flareT: 0, flareOn: 0, hitT: 9, inv: 0, scrape: 0 };
@@ -23,7 +26,7 @@ function addScore(pts, txt, chain = true, col) { if (GAME.over) return; if (chai
 let trauma = 0; const shake = (a) => { trauma = Math.min(1, trauma + a); };
 function resetPlayer(s, y) { const a = pathAt(s), b = pathAt(s + 60); P.fwd.set(b.x - a.x, 0, b.z - a.z).normalize(); P.pos.set(a.x, y ?? Math.max(70, groundH(a.x, a.z) + 60), a.z); basisQ(P.fwd, Y1, P.quat); P.v = 260; P.vel.copy(P.fwd).multiplyScalar(P.v); P.p = P.q = P.r = 0; P.guide = GAME.mode !== 'survive' && GAME.mode !== 'menu'; P.gm = 0; P.g0 = performance.now(); P.aim.copy(P.fwd); P.hp = 100; P.boost = Math.max(P.boost, 60); P.dead = 0; P.heat = 0; P.jam = false; P.hold = null; P.inv = 2.5; P.msl = 6; P.bomb = 2; P.flare = 3; GAME.s = s; CAM.init = false; jet.visible = true; jetReset(); GAME.expo = 0; lockT = null; lockP = 0; for (const m of MS) if (!m.friendly) m.life = 0; }
 function steer(dt) { // desired body rates from the mouse aim point or from the keys
-  const inv = QA.copy(P.quat).invert(), l = T1.copy(P.aim).applyQuaternion(inv), bank = Math.atan2(-P.right.y, P.up.y), qm = lerp(0.72, 0.46, smooth(200, 400, P.v)) * (IN.brake ? 1.15 : 1); let p = 0, q = 0, r = 0;
+  const inv = QA.copy(P.quat).invert(), l = T1.copy(P.aim).applyQuaternion(inv), bank = Math.atan2(-P.right.y, P.up.y), qm = lerp(0.72, 0.46, smooth(200, 400, P.v)) * (IN.brake ? 1.15 : 1) * GAME.D.turn; let p = 0, q = 0, r = 0;
   const kb = Math.abs(IN.pitch) + Math.abs(IN.roll) + Math.abs(IN.yaw) > 0.04; if (kb) P.kb = 0.35; else P.kb -= dt;
   const steep = Math.abs(P.fwd.y) > 0.86;
   if (kb || !IN.mouse) {
@@ -37,7 +40,7 @@ function steer(dt) { // desired body rates from the mouse aim point or from the 
     p = clamp(e * 5.5, -4.4, 4.4); q = clamp(Math.atan2(l.y, Math.max(l.x, 0.05)) * 5.2, -qm * 0.75, qm * 1.1); r = clamp(-Math.atan2(l.z, Math.max(l.x, 0.05)) * 1.6, -0.3, 0.3);
   }
   // recovery assist: lean away from rock that the flight path is about to meet
-  const A = GAME.D.assist * (TOUCH.on ? 1.6 : 1); if (A > 0 && !P.dead) for (const t of [0.45, 0.9, 1.4]) { T2.copy(P.pos).addScaledVector(P.vel, t); const c = T2.y - Math.max(0, sampleH(T2.x, T2.z)); if (c < 15) { normalAt(T2.x, T2.z, T3); T3.y = Math.max(T3.y, 0.25); const w = T4.crossVectors(P.fwd, T3).multiplyScalar(A * clamp((15 - c) / 40, 0.1, 1) * (1.15 - t * 0.45)).applyQuaternion(QA.copy(P.quat).invert()); q += w.z * 1.2; r += w.y * 0.6; if (IN.mouse && !kb) P.aim.addScaledVector(T3, 0.35 * A * dt).normalize(); break; } }
+  const A = GAME.D.assist * (TOUCH.on ? 1.6 : 1); if (A > 0 && !P.dead) for (const t of [0.45, 0.9, 1.4]) { T2.copy(P.pos).addScaledVector(P.vel, t); const c = T2.y - Math.max(0, sampleH(T2.x, T2.z)); if (c < GAME.D.clr) { normalAt(T2.x, T2.z, T3); T3.y = Math.max(T3.y, 0.25); const w = T4.crossVectors(P.fwd, T3).multiplyScalar(A * clamp((GAME.D.clr - c) / 40, 0.1, 1) * (1.15 - t * 0.45)).applyQuaternion(QA.copy(P.quat).invert()); q += w.z * 1.2; r += w.y * 0.6; if (IN.mouse && !kb) P.aim.addScaledVector(T3, 0.35 * A * dt).normalize(); break; } }
   P.p = damp(P.p, p, 9, dt); P.q = damp(P.q, q, 7, dt); P.r = damp(P.r, r, 6, dt);
 }
 // hands-off flight along the river until the player first steers (start of a run, and after a respawn)
@@ -50,7 +53,7 @@ function stepPlayer(dt) {
   const bo = IN.boost && P.boost > 0 && !P.lockout; if (P.boost <= 0) P.lockout = true; if (P.boost > 18 || !IN.boost) P.lockout = false;
   P.ab = damp(P.ab, bo ? 1 : 0, bo ? 7 : 4, dt); if (bo && !P.wasBo) { AUDIO.play('ab_ignite', { gain: 0.55 }); shake(0.18); } P.wasBo = bo;
   const vt = (bo ? 395 : IN.brake ? 165 : 262) - P.fwd.y * 55 - Math.abs(P.q) * 34; P.v = damp(P.v, vt, bo ? 1.15 : IN.brake ? 1.3 : 0.75, dt);
-  P.boost = clamp(P.boost + (bo ? -15 : 3.5 + 24 * GAME.near) * dt, 0, 100);
+  P.boost = clamp(P.boost + (bo ? -15 : 3.5 * GAME.D.fill + 24 * GAME.near) * dt, 0, 100);
   T1.copy(P.vel).normalize().lerp(P.fwd, 1 - Math.exp(-6.5 * dt)).normalize(); P.vel.copy(T1).multiplyScalar(P.v); P.pos.addScaledVector(P.vel, dt);
   // proximity to rock: charges the afterburner and scores
   const agl = P.pos.y - groundH(P.pos.x, P.pos.z); let wall = 99; for (const s of [-1, 1]) for (const d of [16, 30, 46]) { T2.copy(P.pos).addScaledVector(P.right, s * d); T2.y = P.pos.y + P.right.y * s * d; if (sampleH(T2.x, T2.z) > T2.y) { wall = Math.min(wall, d); break; } }
@@ -69,7 +72,7 @@ function collide(dt) {
   if (hitPiece(P.pos)) return die('rock');
   let deep = 0; T3.set(0, 0, 0); for (const [f, r, u] of [[8, 0, 0], [-3, 6.4, -0.4], [-3, -6.4, -0.4], [-8, 0, -0.6], [0, 0, -1.4]]) { T1.copy(P.pos).addScaledVector(P.fwd, f).addScaledVector(P.right, r).addScaledVector(P.up, u); const h = groundH(T1.x, T1.z), d = h - T1.y; if (d > 0) { if (h <= 0.01) T2.set(0, 1, 0); else normalAt(T1.x, T1.z, T2); const pen = d * Math.max(0.2, T2.y); if (pen > deep) { deep = pen; T3.copy(T2); } } }
   P.scrape -= dt; if (deep <= 0) return;
-  const vn = -P.vel.dot(T3), lim = GAME.D === DIFF.easy ? 135 : GAME.D === DIFF.hard ? 62 : 95; if (vn > lim || deep > 14) return die('rock');
+  const vn = -P.vel.dot(T3), lim = GAME.D.crash; if (vn > lim || deep > 14) return die('rock');
   // glancing blow: slide along the rock, lose paint and speed
   P.pos.addScaledVector(T3, deep + 0.6); T1.copy(P.vel).addScaledVector(T3, Math.max(0, vn) * 1.25).normalize(); P.vel.copy(T1).multiplyScalar(P.v); const f = T2.copy(P.fwd).lerp(T1, 0.65).addScaledVector(T3, 0.10).normalize(); basisQ(f, P.up, P.quat); P.fwd.copy(f); P.aim.lerp(f, 0.6).normalize(); P.v *= 0.94;
   for (let i = 0; i < 14; i++) TR.spark(P.pos, T2.copy(P.vel).multiplyScalar(rnd(0.3, 0.8)).add(T4.set(rnd(-25, 25), rnd(0, 30), rnd(-25, 25))), rnd(0.3, 0.8), 0.1);
@@ -81,13 +84,20 @@ function collide(dt) {
 const BSPD = 1150;
 function fireBullet(pos, dir, v, friendly, dmg, life = 1.5, col) { if (BL.length > 420) BL.shift(); BL.push({ x: pos.x, y: pos.y, z: pos.z, vx: dir.x * v, vy: dir.y * v, vz: dir.z * v, t: 0, life, friendly, dmg, col: col || (friendly ? [9, 5.2, 1.6] : [9, 1.7, 0.7]), w: friendly ? 0.13 : 0.17 }); }
 const leadPoint = (e, from, spd, out) => { const t = e.pos.distanceTo(from) / spd; return out.copy(e.pos).addScaledVector(e.vel, t); };
+// the enemy nearest the gun line, inside the cone where rounds are bent towards it; dir is where to shoot
+function gunTarget(o, range, dir) { let be = null, ba = 0.052 * GAME.D.magnet * (TOUCH.on ? 1.7 : 1); for (const e of E) { if (e.dead || e.noAim) continue; leadPoint(e, o, BSPD + P.v, T3).sub(o); const L = T3.length(); if (L > range) continue; const a = Math.acos(clamp(T3.dot(P.fwd) / L, -1, 1)); if (a < ba) { ba = a; be = e; dir.copy(T3).divideScalar(L); } } return be; }
+const _gd = V3(), _ge = V3();
+function autoGun(dt) { // looks ten times a second; rests before the gun overheats
+  if (!GAME.D.auto || P.dead || GAME.over || GAME.mode === 'menu') { P.auto = null; return; } if (P.heat > 0.85) P.rest = true; else if (P.heat < 0.4) P.rest = false;
+  P.autoT = (P.autoT || 0) - dt; if (P.autoT <= 0) { P.autoT = 0.1; const e = gunTarget(P.pos, 1400, _gd); P.auto = e && losClear(P.pos, _ge.set(e.pos.x, e.pos.y + e.cy + 3, e.pos.z), 1) ? e : null; } if (P.rest || P.auto?.dead) P.auto = null; }
 function stepWeapons(dt) {
-  P.gunT -= dt; P.heat = Math.max(0, P.heat - (IN.gun && !P.jam ? 0 : 0.42) * dt); if (P.jam && P.heat < 0.25) P.jam = false;
-  const firing = IN.gun && !P.dead && !P.jam && !GAME.over; SND.gun(firing ? 1 : 0); P.gun = damp(P.gun, firing ? 1 : 0, 25, dt);
+  autoGun(dt); const trig = IN.gun || !!P.auto;
+  P.gunT -= dt; P.heat = Math.max(0, P.heat - (trig && !P.jam ? 0 : 0.42) * dt); if (P.jam && P.heat < 0.25) P.jam = false;
+  const firing = trig && !P.dead && !P.jam && !GAME.over; SND.gun(firing ? 1 : 0); P.gun = damp(P.gun, firing ? 1 : 0, 25, dt);
   if (firing) { P.heat += 0.20 * dt; if (P.heat >= 1) { P.jam = true; SND.beep(220, 0.25, 0.1); }
     while (P.gunT <= 0) { P.gunT += 0.026; const o = T1.copy(P.pos).addScaledVector(P.fwd, 8.5).addScaledVector(P.up, 0.6); const d = T2.copy(P.fwd);
       // slight pull of the stream toward the lead point of whatever sits near the gun line
-      let be = null, ba = 0.052 * GAME.D.magnet * (TOUCH.on ? 1.7 : 1); for (const e of E) { if (e.dead || e.noAim) continue; leadPoint(e, o, BSPD + P.v, T3).sub(o); const L = T3.length(); if (L > 1900) continue; const a = Math.acos(clamp(T3.dot(P.fwd) / L, -1, 1)); if (a < ba) { ba = a; be = T3.clone().divideScalar(L); } } if (be) d.lerp(be, 0.8).normalize();
+      if (gunTarget(o, 1900, _gd)) d.lerp(_gd, GAME.D.pull).normalize();
       d.x += rnd(-1, 1) * 0.0035; d.y += rnd(-1, 1) * 0.0035; d.z += rnd(-1, 1) * 0.0035; fireBullet(o, d, BSPD + P.v, true, 5.5); GAME.shots++; shake(0.012);
       if (Math.random() < 0.3) PT.add(o.x, o.y, o.z, P.vel.x * 0.9, P.vel.y * 0.9 + 2, P.vel.z * 0.9, 0.25, 0.4, 1.6, 0.5, 0.48, 0.45, 0.35, 0.5, 0.5); }
     flashGun = 1; } else P.gunT = Math.max(P.gunT, 0);
@@ -95,22 +105,37 @@ function stepWeapons(dt) {
   for (let i = BL.length - 1; i >= 0; i--) { const b = BL[i]; b.t += dt; T1.set(b.x, b.y, b.z); b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt; T2.set(b.x, b.y, b.z); let kill = b.t > b.life;
     if (b.friendly) { for (const e of E) { if (e.dead) continue; const R = e.r * (e.air ? 1.15 : 1.2); if (Math.abs(e.pos.x - b.x) > 60 + R || Math.abs(e.pos.z - b.z) > 60 + R) continue; T3.copy(e.pos); T3.y += e.cy; if (segDist(T1, T2, T3) < R) { kill = true; GAME.hits++; GAME.hitMark = 1; damage(e, b.dmg, 'gun'); for (let k = 0; k < 3; k++) TR.spark(T3.set(b.x, b.y, b.z).lerp(e.pos, 0.6), T4.set(rnd(-30, 30), rnd(0, 35), rnd(-30, 30)).add(e.vel), rnd(0.2, 0.5), 0.08); break; } } }
     else if (!P.dead) { const d = segDist(T1, T2, P.pos); if (d < 5.5) { kill = true; hurt(b.dmg, 'gun'); } else if (d < 26 && !b.w1) { b.w1 = true; SND.whoosh(0.22 * (1 - d / 30), 0.12, 5200, 1600, rnd(-0.8, 0.8)); } }
-    if (!kill) { const h = groundH(b.x, b.z); if (b.y < h) { kill = true; if (camera.position.distanceToSquared(T2) < 2.2e6) { const wet = h < 0.05; PT.add(b.x, h + 0.5, b.z, rnd(-3, 3), rnd(6, wet ? 18 : 12), rnd(-3, 3), rnd(0.5, 1.2), 0.6, rnd(2.5, 5), ...(wet ? [0.75, 0.75, 0.72] : [0.42, 0.27, 0.18]), 0.7, 0, 1.6, -6); } } }
+    if (!kill && b.y < groundH(b.x, b.z)) { kill = true; bulletHit(T1.set(b.x - b.vx * dt, b.y - b.vy * dt, b.z - b.vz * dt), T2); }
     if (kill) { BL[i] = BL[BL.length - 1]; BL.pop(); continue; } const k = 0.018; if (b.t > 0.012) TR.line(b.x - b.vx * k, b.y - b.vy * k, b.z - b.vz * k, b.x, b.y, b.z, b.w, ...b.col); }
   // seeker
   stepLock(dt);
-  P.mslT += dt; if (P.msl < 6 && P.mslT > 3.6) { P.msl++; P.mslT = 0; SND.beep(660, 0.04, 0.03); } if (P.msl >= 6) P.mslT = 0;
-  P.bombT += dt; if (P.bomb < 2 && P.bombT > 11) { P.bomb++; P.bombT = 0; } if (P.bomb >= 2) P.bombT = 0; P.flareT += dt; if (P.flare < 3 && P.flareT > 9) { P.flare++; P.flareT = 0; } if (P.flare >= 3) P.flareT = 0; P.flareOn -= dt;
+  const rl = dt * GAME.D.reload; P.mslT += rl; P.mslGap = (P.mslGap || 0) - dt; if (GAME.D.freeMsl) P.msl = 6; if (P.msl < 6 && P.mslT > 3.6) { P.msl++; P.mslT = 0; SND.beep(660, 0.04, 0.03); } if (P.msl >= 6) P.mslT = 0;
+  P.bombT += rl; if (P.bomb < 2 && P.bombT > 11) { P.bomb++; P.bombT = 0; } if (P.bomb >= 2) P.bombT = 0; P.flareT += rl; if (P.flare < 3 && P.flareT > 9) { P.flare++; P.flareT = 0; } if (P.flare >= 3) P.flareT = 0; P.flareOn -= dt;
+  if (GAME.D.autoFlare && P.flare > 0 && P.flareOn <= 0 && MS.some((m) => !m.friendly && !m.lost && m.pos.distanceTo(P.pos) < 750)) IN.flare = true;
   if (!P.dead && !GAME.over) {
-    if (IN.msl && P.msl > 0) { const o = T1.copy(P.pos).addScaledVector(P.right, 4.4 * P.side).addScaledVector(P.up, -0.9); launch(o, P.fwd, true, lockP >= 1 && alive(lockT) ? lockT : null, P.v); P.side *= -1; P.msl--; P.mslT = 0; shake(0.12); SND.whoosh(0.7, 1.5); }
+    if (IN.msl && P.msl > 0 && P.mslGap <= 0) { const o = T1.copy(P.pos).addScaledVector(P.right, 4.4 * P.side).addScaledVector(P.up, -0.9); launch(o, P.fwd, true, lockP >= 1 && alive(lockT) ? lockT : null, P.v); P.side *= -1; P.mslGap = 0.18; if (!GAME.D.freeMsl) P.msl--; P.mslT = 0; shake(0.12); SND.whoosh(0.7, 1.5); }
     if (IN.bomb && P.bomb > 0) { P.bomb--; P.bombT = 0; const m = MODEL.bomb(); scene.add(m); BOMBS.push({ m, pos: P.pos.clone().addScaledVector(P.up, -2), vel: P.vel.clone(), aim: bombPoint(V3()), t: 0 }); AUDIO.play('bomb_release', { gain: 0.8 }); AUDIO.play('bomb_fall', { gain: 0.35, delay: 0.4 }); }
-    if (IN.flare && P.flare > 0) { P.flare--; P.flareT = 0; P.flareOn = 2.2; for (let i = 0; i < 12; i++) FLR.push({ p: P.pos.clone(), v: P.vel.clone().multiplyScalar(0.75).addScaledVector(P.right, (i % 2 ? 1 : -1) * rnd(18, 46)).addScaledVector(P.up, rnd(-34, -8)), t: -i * 0.075, on: false }); SND.whoosh(0.4, 0.7, 4000, 900); }
+    if (IN.flare && P.flare > 0) { P.flare--; P.flareT = 0; P.flareOn = 2.2; for (let i = 0; i < 10; i++) FLR.push({ p: P.pos.clone(), t: -(i >> 1) * 0.085, leg: i >> 1, side: i % 2 ? 1 : -1, on: false }); SND.whoosh(0.4, 0.7, 4000, 900); }
   }
   IN.msl = IN.bomb = IN.flare = false;
-  for (let i = FLR.length - 1; i >= 0; i--) { const f = FLR[i]; f.t += dt; if (f.t < 0) { continue; } if (!f.on) { f.on = true; f.p.copy(P.pos).addScaledVector(P.fwd, -7); } f.v.multiplyScalar(Math.exp(-0.9 * dt)); f.v.y -= 9 * dt; f.p.addScaledVector(f.v, dt); if (f.t > 2.6 || f.p.y < groundH(f.p.x, f.p.z)) { FLR.splice(i, 1); continue; } f.e = (f.e || 0) - dt; if (f.e <= 0) { f.e = 0.035; PT.add(f.p.x, f.p.y, f.p.z, f.v.x * 0.2, f.v.y * 0.2, f.v.z * 0.2, 1.5, 0.5, 2.6, 0.75, 0.72, 0.7, 0.4, 0.25, 1.5); PT.add(f.p.x, f.p.y, f.p.z, f.v.x, f.v.y, f.v.z, 0.12, 1.5, 0.9, 1, 1, 1, 1, 2.4, 0); } }
+  stepFlares(dt);
   for (let i = BOMBS.length - 1; i >= 0; i--) { const b = BOMBS[i]; b.t += dt; b.vel.y -= 9.81 * 1.7 * dt; if (b.t > 0.5) { T1.subVectors(b.aim, b.pos); const tg = Math.max(0.3, T1.length() / Math.max(120, b.vel.length())); T1.divideScalar(tg); b.vel.x = damp(b.vel.x, T1.x, 1.3, dt); b.vel.z = damp(b.vel.z, T1.z, 1.3, dt); } b.pos.addScaledVector(b.vel, dt); b.m.position.copy(b.pos); b.m.quaternion.setFromUnitVectors(X1, T1.copy(b.vel).normalize()); const h = groundH(b.pos.x, b.pos.z); if (b.pos.y < h + 1 || E.some((e) => !e.dead && e.type === 'bunker' && Math.hypot(e.pos.x - b.pos.x, e.pos.z - b.pos.z) < 30 && b.pos.y < h + 17)) { scene.remove(b.m); BOMBS.splice(i, 1); b.pos.y = h + 1; explode(b.pos, 4.6, { ground: true }); burn(b.pos, 4, 12); SND.boom(b.pos, 1.4); shake(clamp(420 / b.pos.distanceTo(P.pos), 0, 0.7)); let n = 0; for (const e of [...E]) if (!e.dead) { const d = e.pos.distanceTo(b.pos); if (d < 105) { damage(e, 420 * (1 - d / 150), 'bomb'); if (e.dead) n++; } } if (n > 1) addScore(200 * n, `폭탄 한 발에 ${n}개 파괴`, false, '#ffd27a'); if (!P.dead && b.pos.distanceTo(P.pos) < 50) hurt(35, 'blast'); } }
 }
 let flashGun = 0;
+// five pairs leave the belly, each mirrored left and right. the first go widest, the last almost straight down, so the smoke draws two rows of bent legs.
+// b is the speed of the aircraft at release, r the motion relative to it: smoke keeps most of b, which is what holds the shape together behind the jet
+function stepFlares(dt) {
+  GLOW.begin();
+  for (let i = FLR.length - 1; i >= 0; i--) { const f = FLR[i]; f.t += dt; if (f.t < 0) continue;
+    if (!f.on) { if (P.dead) { FLR.splice(i, 1); continue; } const k = f.leg / 4; f.on = true; f.e = f.em = 0; f.life = 2.5; f.p.copy(P.pos).addScaledVector(P.fwd, -2).addScaledVector(P.up, -1.7).addScaledVector(P.right, f.side * 1.3); f.b = P.vel.clone(); f.r = V3().addScaledVector(P.fwd, 30).addScaledVector(P.right, f.side * lerp(37, 6, k)).addScaledVector(P.up, lerp(15, -13, k)); if (f.side > 0) { if (f.leg % 3 === 0) flash(f.p, 12, [9, 6.5, 4]); SND.whoosh(0.16, 0.16, 5200, 1500); } }
+    f.b.multiplyScalar(Math.exp(-(f.ember ? 0.5 : 0.1) * dt)); f.r.multiplyScalar(Math.exp(-0.6 * dt)); f.r.y -= (f.ember ? 16 : 23) * dt; f.p.addScaledVector(f.b, dt).addScaledVector(f.r, dt);
+    if (f.t > f.life || f.p.y < groundH(f.p.x, f.p.z)) { FLR.splice(i, 1); continue; }
+    const q = 1 - f.t / f.life; if (f.ember) { GLOW.add(f.p, 0.8, 0.5 * q); continue; }
+    GLOW.add(f.p, 3.4 * rnd(0.88, 1.12), Math.min(1, q * 4) * rnd(0.75, 1.1));
+    f.e -= dt; if (f.e <= 0) { f.e = PHONE ? 0.035 : 0.022; PT.add(f.p.x - f.b.x * dt, f.p.y - f.b.y * dt, f.p.z - f.b.z * dt, /* stepFx still moves it this frame */ f.b.x + f.r.x * 0.2, f.b.y + f.r.y * 0.2, f.b.z + f.r.z * 0.2, rnd(1.5, 1.9), 0.4, rnd(0.75, 1.05), 0.8, 0.78, 0.76, 0.75, 0.6, 0.12, 0, 0.12); }
+    f.em -= dt; if (f.em <= 0) { f.em = PHONE ? 0.12 : 0.06; FLR.push({ p: f.p.clone(), b: f.b.clone(), r: V3(f.r.x * 0.6 + rnd(-5, 5), f.r.y * 0.6 + rnd(-5, 5), f.r.z * 0.6 + rnd(-5, 5)), t: 0, life: rnd(0.3, 0.7), on: true, ember: true }); } }
+  GLOW.end();
+}
 function bombPoint(o) { // where a bomb released now would land
   const p = T3.copy(P.pos), v = T4.copy(P.vel); for (let i = 0; i < 160; i++) { v.y -= 9.81 * 1.7 * 0.08; p.addScaledVector(v, 0.08); const h = groundH(p.x, p.z); if (p.y < h) { p.y = h; break; } } let b = null, bd = 90; for (const e of E) if (!e.dead && !e.air) { const d = Math.hypot(e.pos.x - p.x, e.pos.z - p.z); if (d < bd) { bd = d; b = e; } } return o.copy(b ? b.pos : p); }
 let lockT = null, lockP = 0;
@@ -157,7 +182,7 @@ function damage(e, d, how) {
   if (e.type === 'tank') for (const k of E) if (!k.dead && k !== e && k.pos.distanceTo(e.pos) < 46) setTimeout(() => !GAME.paused && damage(k, 90, 'chain'), rnd(180, 520)); e.onDead?.(e);
 }
 function rmEnemy(i) { const e = E[i]; scene.remove(e.g); e.trail?.stop(); e.ftrail?.stop(); E.splice(i, 1); }
-function clearWorld() { while (E.length) rmEnemy(0); while (MS.length) { const m = MS.pop(); m.trail.stop(); scene.remove(m.m); mPool.push(m.m); } BL.length = 0; while (BOMBS.length) scene.remove(BOMBS.pop().m); FLR.length = 0; fires.length = 0; PT.clear(); TR.clear(); trails.forEach((t) => { t.P.length = 0; t.live = t.busy = false; t.mesh.visible = false; }); }
+function clearWorld() { while (E.length) rmEnemy(0); while (MS.length) { const m = MS.pop(); m.trail.stop(); scene.remove(m.m); mPool.push(m.m); } BL.length = 0; while (BOMBS.length) scene.remove(BOMBS.pop().m); FLR.length = 0; GLOW.begin(); GLOW.end(); fires.length = 0; PT.clear(); TR.clear(); trails.forEach((t) => { t.P.length = 0; t.live = t.busy = false; t.mesh.visible = false; }); }
 function shootAt(e, o, spd, err, dmg) { leadPoint({ pos: P.pos, vel: P.vel }, o, spd, T2).sub(o).normalize(); const k = err * GAME.D.aim; T2.x += rnd(-1, 1) * k; T2.y += rnd(-1, 1) * k; T2.z += rnd(-1, 1) * k; fireBullet(o, T2.normalize(), spd, false, dmg, 1.9); }
 function stepEnemies(dt) {
   const cx = camera.position; for (let i = E.length - 1; i >= 0; i--) { const e = E[i]; e.t += dt; e.hitT = (e.hitT || 0) - dt;
