@@ -3,9 +3,9 @@
 // magnet, pull: width of the cone in which rounds bend to a target, and how far. auto: the gun fires by itself inside that cone. autoFlare: flares too
 // fill: afterburner recharge away from rock. reload: how much faster missiles, bombs and flares come back. freeMsl: missiles never run out
 const DIFF = {
-  easy: { name: '쉬움', assist: 1.3, clr: 26, turn: 1.4, crash: 175, dmg: 0.3, aim: 2, eRate: 0.55, mult: 0.7, magnet: 2.2, pull: 1, auto: true, autoFlare: true, fill: 4, reload: 3, freeMsl: true },
+  easy: { name: '쉬움', assist: 1.3, clr: 26, turn: 1.4, crash: 175, dmg: 0.3, aim: 2, eRate: 0.55, mult: 0.5, magnet: 2.2, pull: 1, auto: true, autoFlare: true, fill: 4, reload: 3, freeMsl: true },
   normal: { name: '보통', assist: 0.85, clr: 20, turn: 1.2, crash: 125, dmg: 0.6, aim: 1.3, eRate: 0.8, mult: 1, magnet: 1.5, pull: 0.92, auto: true, autoFlare: false, fill: 2.2, reload: 1.7, freeMsl: false },
-  hard: { name: '어려움', assist: 0, clr: 15, turn: 1, crash: 62, dmg: 1.25, aim: 0.65, eRate: 1.35, mult: 1.5, magnet: 0.6, pull: 0.8, auto: false, autoFlare: false, fill: 1, reload: 1, freeMsl: false },
+  hard: { name: '어려움', assist: 0, clr: 15, turn: 1, crash: 62, dmg: 1.25, aim: 0.65, eRate: 1.35, mult: 2, magnet: 0.6, pull: 0.8, auto: false, autoFlare: false, fill: 1, reload: 1, freeMsl: false },
 };
 const GAME = { mode: 'menu', state: 'menu', paused: false, t: 0, time: 0, slow: 1, score: 0, combo: 0, comboT: 0, best: 0, kills: 0, shots: 0, hits: 0, deaths: 0, dmgTaken: 0, s: 0, sMax: 0, objective: '', cp: null, feed: [], radio: [], trig: [], D: DIFF.normal, over: null, near: 0, expo: 0, nearScore: 0, topV: 0, minAgl: 999 };
 const P = { pos: V3(), quat: new THREE.Quaternion(), fwd: V3(1, 0, 0), up: V3(0, 1, 0), right: V3(0, 0, 1), vel: V3(), v: 260, p: 0, q: 0, r: 0, hp: 100, boost: 100, ab: 0, aim: V3(1, 0, 0), kb: 0, hold: null, dead: 0, gun: 0, heat: 0, jam: false, gunT: 0, msl: 6, mslT: 0, side: 1, bomb: 2, bombT: 0, flare: 3, flareT: 0, flareOn: 0, hitT: 9, inv: 0, scrape: 0 };
