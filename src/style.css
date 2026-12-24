@@ -41,6 +41,9 @@ kbd { background: var(--k); color: var(--ink); border-radius: 3px; padding: 2px 
 @media (max-width: 1020px) { .kbwrap { flex-direction: column; } .kside { width: 100%; flex-direction: row; } .arrows { width: 180px; } }
 @media (max-width: 760px) { .kgroups { grid-template-columns: 1fr; } .key { min-height: 38px; padding: 4px; border-radius: 4px; } .key b { font-size: 11px; } .kb .key span { display: none; } .kb, .kr { gap: 3px; } }
 
+/* full-screen map */
+#map { position: fixed; inset: 0; z-index: 6; background: var(--ink); cursor: pointer; touch-action: none; } #map-c { width: 100%; height: 100%; display: block; } #map-x { position: absolute; top: calc(10px + env(safe-area-inset-top)); right: calc(10px + env(safe-area-inset-right)); width: 46px; height: 46px; border-radius: 50%; background: rgba(20,10,6,.7); text-align: center; font-size: 19px; }
+
 /* touch: control deck */
 #safe { position: fixed; visibility: hidden; pointer-events: none; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
 #deck { position: fixed; left: 0; right: 0; bottom: 0; touch-action: none; } #deck.up { background: #2b1812; border-top: 2px solid #4a2c20; }

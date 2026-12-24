@@ -55,6 +55,9 @@ kbd { background: var(--k); color: var(--ink); border-radius: 3px; padding: 2px 
 @media (max-width: 1020px) { .kbwrap { flex-direction: column; } .kside { width: 100%; flex-direction: row; } .arrows { width: 180px; } }
 @media (max-width: 760px) { .kgroups { grid-template-columns: 1fr; } .key { min-height: 38px; padding: 4px; border-radius: 4px; } .key b { font-size: 11px; } .kb .key span { display: none; } .kb, .kr { gap: 3px; } }
 
+/* full-screen map */
+#map { position: fixed; inset: 0; z-index: 6; background: var(--ink); cursor: pointer; touch-action: none; } #map-c { width: 100%; height: 100%; display: block; } #map-x { position: absolute; top: calc(10px + env(safe-area-inset-top)); right: calc(10px + env(safe-area-inset-right)); width: 46px; height: 46px; border-radius: 50%; background: rgba(20,10,6,.7); text-align: center; font-size: 19px; }
+
 /* touch: control deck */
 #safe { position: fixed; visibility: hidden; pointer-events: none; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
 #deck { position: fixed; left: 0; right: 0; bottom: 0; touch-action: none; } #deck.up { background: #2b1812; border-top: 2px solid #4a2c20; }
@@ -87,13 +90,15 @@ kbd { background: var(--k); color: var(--ink); border-radius: 3px; padding: 2px 
 
 <section id="pause" class="screen dim" hidden>
   <div class="col"><h2>일시 정지</h2><p id="pause-obj"></p>
-  <button class="big" id="resume">계속하기</button><button class="text" id="restart">처음부터 다시</button><button class="text" data-open="settings">설정</button><button class="text" data-open="help">조작법</button><button class="text" id="quit">메인 화면</button></div>
+  <button class="big" id="resume">계속하기</button><button class="text" id="show-map">지도</button><button class="text" id="restart">처음부터 다시</button><button class="text" data-open="settings">설정</button><button class="text" data-open="help">조작법</button><button class="text" id="quit">메인 화면</button></div>
 </section>
 
 <section id="result" class="screen" hidden>
   <div class="col"><h2 id="r-title"></h2><p id="r-sub"></p><div class="r-body"><div id="r-rank"></div><dl id="r-rows"></dl></div>
   <button class="big" id="again">다시 하기</button><button class="text" id="home">메인 화면</button></div>
 </section>
+
+<section id="map" aria-label="지도" hidden><canvas id="map-c"></canvas><button id="map-x" aria-label="지도 닫기">✕</button></section>
 
 <section id="settings" class="sheet" hidden><div class="panel"><h2>설정</h2>
   <div class="row"><span>난이도</span><div class="seg" data-opt="diff"><button data-v="easy">쉬움</button><button data-v="normal">보통</button><button data-v="hard">어려움</button></div></div>
@@ -2565,8 +2570,9 @@ const bar = (x, y, w, h, v, col, bg = 'rgba(16,8,4,.5)') => { hx.fillStyle = bg;
 const wrap = (s, sz, w) => { hx.font = FN.replace('{s}', Math.round(sz * HS)); const o = ['']; for (const q of s.split(' ')) { const l = o[o.length - 1], t = l ? l + ' ' + q : q; if (l && hx.measureText(t).width > w) o.push(q); else o[o.length - 1] = t; } return o; };
 const wrapEven = (s, sz, w) => { const a = wrap(s, sz, w); if (a.length < 2) return a; for (let k = 0.55; k < 1; k += 0.05) { const b = wrap(s, sz, w * k); if (b.length === a.length) return b; } return a; }; // no single word left on the last line
 const pj = V3(), scr = (p, y = 0) => { pj.set(p.x, p.y + y, p.z).applyMatrix4(camera.matrixWorldInverse); const b = pj.z > -0.5; pj.applyMatrix4(camera.projectionMatrix); return { x: (pj.x * 0.5 + 0.5) * HW, y: (0.5 - pj.y * 0.5) * HH, b }; };
-let mapC = null;
-function buildMap() { const N = 1024; mapC = document.createElement('canvas'); mapC.width = mapC.height = N; const x = mapC.getContext('2d'), im = x.createImageData(N, N), st = NM / N; for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const k = (j * st | 0) * NM + (i * st | 0), h = HM.h[k], e = HM.h[Math.min(k + 8, NM * NM - 1)], s = clamp(0.5 + (h - e) / 90, 0, 1), o = (j * N + i) * 4; let r, g, b, a = 215; if (h < 0) { r = 96; g = 168; b = 196; } else if (h < 32) { r = 226; g = 178; b = 118; a = 200; } else { const t = clamp(h / 600); r = lerp(74, 128, t) * (0.5 + s); g = lerp(38, 74, t) * (0.5 + s); b = lerp(26, 50, t) * (0.5 + s); } im.data[o] = r; im.data[o + 1] = g; im.data[o + 2] = b; im.data[o + 3] = a; } x.putImageData(im, 0, 0); }
+let mapC = null, mapL = null;
+function buildMap() { mapC = paintMap(1024); }
+function paintMap(N) { const cv = document.createElement('canvas'); cv.width = cv.height = N; const x = cv.getContext('2d'), im = x.createImageData(N, N), st = NM / N; for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const k = (j * st | 0) * NM + (i * st | 0), h = HM.h[k], e = HM.h[Math.min(k + 8, NM * NM - 1)], s = clamp(0.5 + (h - e) / 90, 0, 1), o = (j * N + i) * 4; let r, g, b, a = 215; if (h < 0) { r = 96; g = 168; b = 196; } else if (h < 32) { r = 226; g = 178; b = 118; a = 200; } else { const t = clamp(h / 600); r = lerp(74, 128, t) * (0.5 + s); g = lerp(38, 74, t) * (0.5 + s); b = lerp(26, 50, t) * (0.5 + s); } im.data[o] = r; im.data[o + 1] = g; im.data[o + 2] = b; im.data[o + 3] = a; } x.putImageData(im, 0, 0); return cv; }
 function drawRadar(x, y, R) {
   const rng = 2600, hd = Math.atan2(P.vel.z, P.vel.x), sc = R / rng; hx.save(); hx.beginPath(); hx.arc(x, y, R, 0, 7); hx.fillStyle = 'rgba(24,12,7,.62)'; hx.fill(); hx.clip(); hx.translate(x, y); hx.rotate(-hd - Math.PI / 2); const k = sc * (HALF * 2 / 1024); hx.globalAlpha = 0.9; hx.drawImage(mapC, (-HALF - P.pos.x) * sc, (-HALF - P.pos.z) * sc, 1024 * k, 1024 * k); hx.globalAlpha = 1; hx.restore();
   const pt = (p) => { const dx = p.x - P.pos.x, dz = p.z - P.pos.z, c = Math.cos(-hd - Math.PI / 2), s = Math.sin(-hd - Math.PI / 2); let a = (dx * c - dz * s) * sc, b = (dx * s + dz * c) * sc; const l = Math.hypot(a, b), o = l > R - 5; if (o) { a *= (R - 5) / l; b *= (R - 5) / l; } return [x + a, y + b, o]; };
@@ -2574,6 +2580,21 @@ function drawRadar(x, y, R) {
   for (const m of MS) if (!m.friendly && !m.lost) { const [a, b] = pt(m.pos); hx.fillStyle = Math.sin(GAME.time * 25) > 0 ? '#fff' : COL.r; hx.beginPath(); hx.arc(a, b, 3.4 * HS, 0, 7); hx.fill(); }
   if (GAME.mode === 'race' && GATES[GAME.gate]) { const [a, b] = pt(GATES[GAME.gate].p); arc(a, b, 4 * HS, 0, 7, COL.a, 2); }
   hx.fillStyle = COL.w; hx.beginPath(); hx.moveTo(x, y - 8 * HS); hx.lineTo(x + 5.5 * HS, y + 6 * HS); hx.lineTo(x, y + 3 * HS); hx.lineTo(x - 5.5 * HS, y + 6 * HS); hx.fill(); arc(x, y, R, 0, 7, COL.w, 1.3, 0.75);
+}
+// the whole canyon, north up, filling the page: only drawn while the map is open, and the game stands still behind it
+function drawBigMap() {
+  const cv = $('map-c'), W = innerWidth, H = innerHeight, d = Math.min(devicePixelRatio || 1, 2), I = TOUCH.ins, x = cv.getContext('2d'); cv.width = W * d; cv.height = H * d; x.setTransform(d, 0, 0, d, 0, 0); mapL ??= paintMap(Math.min(2048, NM));
+  const w = W - I.l - I.r, h = H - I.t - I.b, k = Math.min(w, h) / (HALF * 2), ox = I.l + w / 2, oy = I.t + h / 2, at = (p) => [ox + p.x * k, oy + p.z * k], u = clamp(Math.min(W, H) / 620, 0.8, 1.5);
+  x.fillStyle = '#1b0f09'; x.fillRect(0, 0, W, H); x.imageSmoothingQuality = 'high'; x.drawImage(mapL, ox - HALF * k, oy - HALF * k, HALF * 2 * k, HALF * 2 * k);
+  const dot = (p, r, col) => { const [a, b] = at(p); x.beginPath(); x.arc(a, b, r * u, 0, 7); x.fillStyle = col; x.fill(); x.lineWidth = 1.5 * u; x.strokeStyle = 'rgba(16,8,4,.75)'; x.stroke(); };
+  const name = (s, p, col) => { const [a, b] = at(p); x.font = FN.replace('{s}', Math.round(15 * u)); const hw = x.measureText(s).width / 2 + 6; x.textAlign = 'center'; x.lineJoin = 'round'; x.lineWidth = 4 * u; x.strokeStyle = 'rgba(16,8,4,.8)'; const c = clamp(a, I.l + hw, W - I.r - hw), e = b < oy ? b + 25 * u : b - 13 * u; x.strokeText(s, c, e); x.fillStyle = col; x.fillText(s, c, e); };
+  const line = (s0, s1, col, lw) => { x.beginPath(); for (let s = s0; s < s1; s += 60) x.lineTo(...at(pathAt(s))); x.lineWidth = lw * u; x.strokeStyle = col; x.lineJoin = x.lineCap = 'round'; x.stroke(); };
+  if (GAME.mode === 'strike' || GAME.mode === 'race') { const end = GAME.mode === 'race' ? GATES[GATES.length - 1].s : path.cpS[19]; line(GAME.s, end, 'rgba(16,8,4,.5)', 5); line(GAME.s, end, COL.a, 2.2); }
+  if (GAME.mode === 'race') GATES.forEach((g, i) => i >= GAME.gate && dot(g.p, i === GAME.gate ? 6 : 3.2, i === GAME.gate ? COL.a : COL.w));
+  for (const e of E) if (!e.dead && e !== GAME.boss) dot(e.pos, e.air ? 4.5 : 3, e.air ? '#ff2f1c' : COL.r);
+  for (const m of MS) if (!m.friendly && !m.lost) dot(m.pos, 3, '#fff');
+  if (GAME.boss && !GAME.boss.dead) { dot(GAME.boss.pos, 8, '#ff2f1c'); name(GAME.boss.name, GAME.boss.pos, COL.w); }
+  const [a, b] = at(P.pos); x.save(); x.translate(a, b); x.rotate(Math.atan2(P.vel.z, P.vel.x) + Math.PI / 2); x.scale(u, u); x.beginPath(); x.moveTo(0, -15); x.lineTo(10, 11); x.lineTo(0, 5); x.lineTo(-10, 11); x.closePath(); x.lineWidth = 4; x.strokeStyle = 'rgba(16,8,4,.85)'; x.lineJoin = 'round'; x.stroke(); x.fillStyle = COL.c; x.fill(); x.restore();
 }
 function drawHud(dt) {
   hx.clearRect(0, 0, HW, HH); if (GAME.mode === 'menu' || GAME.over || GAME.paused || UI.hideHud) return; const S = HS, cx = HW / 2, cy = HH / 2, m = 30 * S, ck = CAM.mode === 2;
@@ -2600,7 +2621,7 @@ function drawHud(dt) {
   else if (!P.dead) { txt(String(Math.round(P.v * 3.6)), cx - gx, sy, 34, COL.w, 'right'); txt('km/h', cx - gx + 6 * S, sy, 13, COL.d); const alt = Math.max(0, Math.round(P.agl || 0)); txt(String(alt), cx + gx, sy, 34, alt < 30 ? COL.a : COL.w, 'left'); hx.font = FN.replace('{s}', Math.round(34 * S)); txt('m', cx + gx + hx.measureText(String(alt)).width + 5 * S, sy, 13, COL.d); txt(`${J.n.toFixed(1)} G`, cx - gx, sy + 22 * S, 14, J.n > 7 ? COL.a : COL.d, 'right'); }
   if (GAME.near > 0.25) { txt('초저공  충전 중', cx + gx, sy + 21 * S, 14, COL.a, up ? 'right' : 'left', GAME.near); }
   // radar, hull, burner: bottom left, or top left when the thumbs need the bottom
-  const R = (tc ? 36 : 88) * S, rx = ml + R, ry = tc ? mt + R : HH - m - R; drawRadar(rx, ry, R); const bx0 = rx + R + (tc ? 12 : 20) * S, bw = (tc ? 96 : 188) * S;
+  const R = (tc ? 36 : 88) * S, rx = ml + R, ry = tc ? mt + R : HH - m - R; drawRadar(rx, ry, R); UI.mini = { x: rx, y: ry, r: R }; const bx0 = rx + R + (tc ? 12 : 20) * S, bw = (tc ? 96 : 188) * S;
   if (tc) { const b = (n, y, v, c) => { txt(n, bx0, y, 12.5, COL.d); bar(bx0, y + 6 * S, bw, 5 * S, v, c); }; b('기체', ry - 20 * S, P.hp / 100, P.hp < 30 ? COL.r : COL.w); b('애프터버너', ry + 14 * S, P.boost / 100, P.lockout ? COL.r : COL.a); } else {
   txt('기체', bx0, ry + 22 * S, 14, COL.d); txt(`${Math.ceil(clamp(P.hp, 0, 100))}`, bx0 + bw, ry + 22 * S, 19, P.hp < 30 ? COL.r : COL.w, 'right'); bar(bx0, ry + 29 * S, bw, 7 * S, P.hp / 100, P.hp < 30 ? COL.r : COL.w); txt('애프터버너', bx0, ry + 60 * S, 14, COL.d); bar(bx0, ry + 67 * S, bw, 7 * S, P.boost / 100, P.lockout ? COL.r : COL.a); if (GAME.near > 0.3) { hx.fillStyle = 'rgba(255,255,255,.8)'; hx.fillRect(bx0 + bw * P.boost / 100 - 3, ry + 65 * S, 3, 11 * S); } }
   // right bottom: stores
@@ -2703,14 +2724,14 @@ const KEYMAP = {
   touch: [
     ['drive', '비행', [['조이스틱', '위는 상승, 아래는 하강, 좌우는 선회. 끝까지 밀수록 크게 꺾이고, 손을 떼면 수평으로 돌아옵니다'], ['가속', '애프터버너. 벽과 지면 가까이 날면 빨리 찹니다'], ['감속', '급선회하거나 적을 앞으로 보낼 때']]],
     ['act', '무기', [['기총', '누르는 동안 발사. 쉬움과 보통에서는 표적이 조준선 가까이 오면 저절로 나갑니다'], ['미사일', '버튼이 붉게 켜지면 유도됩니다'], ['폭탄', '하늘색 원에 떨어집니다'], ['플레어', '날아오는 미사일을 속입니다'], ['표적', '다음 표적 고르기']]],
-    ['view', '시야', [['시점', '추적, 근접 추적, 조종석'], ['뒤 보기', '누르는 동안 뒤를 봅니다']]],
+    ['view', '시야', [['시점', '추적, 근접 추적, 조종석'], ['뒤 보기', '누르는 동안 뒤를 봅니다'], ['작은 지도', '누르면 게임이 멈추고 전체 지도가 열립니다. 다시 누르면 닫힙니다']]],
     ['sys', '게임', [['정지', '일시 정지']]]],
-  keys: { KeyW: ['drive', '기수 ↓'], KeyS: ['drive', '기수 ↑'], KeyA: ['drive', '왼쪽'], KeyD: ['drive', '오른쪽'], ArrowUp: ['drive', '기수 ↓'], ArrowDown: ['drive', '기수 ↑'], ArrowLeft: ['drive', '왼쪽'], ArrowRight: ['drive', '오른쪽'], ShiftLeft: ['drive', '가속'], ShiftRight: ['drive', '가속'], KeyQ: ['drive', '감속'], Space: ['act', '기총'], KeyF: ['act', '미사일'], KeyG: ['act', '폭탄'], KeyX: ['act', '플레어'], KeyR: ['act', '표적'], Tab: ['act', '표적'], KeyC: ['view', '시점'], KeyB: ['view', '뒤 보기'], Escape: ['sys', '정지'], KeyM: ['sys', '소리'] },
+  keys: { KeyW: ['drive', '기수 ↓'], KeyS: ['drive', '기수 ↑'], KeyA: ['drive', '왼쪽'], KeyD: ['drive', '오른쪽'], ArrowUp: ['drive', '기수 ↓'], ArrowDown: ['drive', '기수 ↑'], ArrowLeft: ['drive', '왼쪽'], ArrowRight: ['drive', '오른쪽'], ShiftLeft: ['drive', '가속'], ShiftRight: ['drive', '가속'], KeyQ: ['drive', '감속'], Space: ['act', '기총'], KeyF: ['act', '미사일'], KeyG: ['act', '폭탄'], KeyX: ['act', '플레어'], KeyR: ['act', '표적'], Tab: ['act', '표적'], KeyC: ['view', '시점'], KeyB: ['view', '뒤 보기'], KeyN: ['view', '지도'], Escape: ['sys', '정지'], KeyM: ['sys', '소리'] },
   mouse: { left: ['act', '기총'], right: ['act', '미사일'], move: ['drive', '기체 방향'] },
   groups: [
     ['drive', '비행', [['마우스', '노란 원을 움직이면 기체가 따라갑니다'], ['A|D', '좌우 선회'], ['W|S', '기수 내리기, 올리기'], ['Shift', '애프터버너. 벽과 지면 가까이 날면 빨리 찹니다'], ['Q', '감속. 급선회하거나 적을 앞으로 보낼 때'], ['방향키', 'W A S D와 같음']]],
     ['act', '무기', [['왼쪽 버튼|Space', '기총. 쉬움과 보통에서는 표적이 조준선 가까이 오면 저절로 나갑니다'], ['오른쪽 버튼|F', '미사일. 표적 테두리가 붉어지면 유도됩니다'], ['G', '폭탄. 하늘색 원에 떨어집니다'], ['X', '플레어. 날아오는 미사일을 속입니다'], ['R|Tab', '표적 바꾸기']]],
-    ['view', '시야', [['C', '시점 바꾸기'], ['B', '누르는 동안 뒤 보기']]],
+    ['view', '시야', [['C', '시점 바꾸기'], ['B', '누르는 동안 뒤 보기'], ['N', '전체 지도 열기, 닫기. 보는 동안 게임이 멈춥니다']]],
     ['sys', '게임', [['Esc', '일시 정지'], ['M', '소리 끄기, 켜기']]]],
   pad: [['drive', '왼쪽 스틱', '조종'], ['drive', 'RB', '애프터버너'], ['drive', 'LB', '감속'], ['act', 'RT', '기총'], ['act', 'A', '미사일'], ['act', 'B', '폭탄'], ['act', 'X', '플레어'], ['act', 'Y', '표적'], ['view', 'LT', '뒤 보기'], ['view', 'Back', '시점'], ['sys', 'Start', '일시 정지']],
 };
@@ -2752,6 +2773,7 @@ addEventListener('mousedown', (e) => { if (TOUCH.on || !playing() || e.target !=
 addEventListener('mouseup', (e) => { if (e.button === 0) keys.delete('LMB'); }); addEventListener('contextmenu', (e) => e.preventDefault());
 addEventListener('keydown', (e) => {
   if (['Space', 'ArrowUp', 'ArrowDown', 'Tab'].includes(e.code) && playing()) e.preventDefault(); if (e.repeat) return;
+  if (UI.map) { if (e.code === 'Escape' || e.code === 'KeyN') { e.preventDefault(); closeMap(); } return; } if (e.code === 'KeyN' && playing()) return openMap();
   if (e.code === 'Escape') { if (UI.open) return closeSheet(); if (GAME.state === 'play' && !GAME.over) pause(!GAME.paused); return; } if (e.code === 'KeyM') { AUDIO.setMuted(!AUDIO.muted); feed(AUDIO.muted ? '소리 끔' : '소리 켬'); return; }
   if (!playing()) return; keys.add(e.code); if (e.code === 'KeyF') IN.msl = true; if (e.code === 'KeyG') IN.bomb = true; if (e.code === 'KeyX') IN.flare = true; if (e.code === 'KeyR' || e.code === 'Tab') IN.next = true; if (e.code === 'KeyC') { CAM.mode = (CAM.mode + 1) % 3; CAM.init = false; feed(`시점: ${CAMN[CAM.mode]}`); }
 });
@@ -2768,6 +2790,12 @@ function readInput(dt) {
 // =============================================================== SCREENS
 const show = (id) => ['title', 'pause', 'result'].forEach((k) => ($(k).hidden = k !== id));
 function pause(on) { if (GAME.state !== 'play' || GAME.over || on === GAME.paused) return; GAME.paused = on; keys.clear(); TOUCH.clear(); show(on ? 'pause' : null); $('pause-obj').textContent = GAME.objective; if (on) { SND.gun(0); SND.lock(0); document.exitPointerLock?.(); $('resume').focus(); } else { closeSheet(); lockMouse(); AUDIO.ctx?.resume?.(); } }
+// full-screen map: stops the game while it is open, then goes back to whatever was there before (flight, or the pause screen)
+function openMap() { if (GAME.state !== 'play' || GAME.over || UI.map) return; UI.map = { resume: !GAME.paused, armed: false }; GAME.paused = true; keys.clear(); TOUCH.clear(); SND.gun(0); SND.lock(0); document.exitPointerLock?.(); $('map').hidden = false; drawBigMap(); }
+function closeMap() { const m = UI.map; if (!m) return; UI.map = null; $('map').hidden = true; if (m.resume) { GAME.paused = false; lockMouse(); AUDIO.ctx?.resume?.(); } }
+addEventListener('pointerdown', (e) => { const m = UI.mini; if (!TOUCH.on || !m || !playing() || Math.hypot(e.clientX - m.x, e.clientY - m.y) > m.r * 1.15) return; e.preventDefault(); e.stopPropagation(); openMap(); }, true);
+$('map').addEventListener('pointerdown', () => { if (UI.map) UI.map.armed = true; }); $('map').addEventListener('click', (e) => { e.stopPropagation(); if (UI.map?.armed || e.detail === 0) closeMap(); }); // the tap that opened the map must not close it as well
+addEventListener('resize', () => { if (UI.map) requestAnimationFrame(drawBigMap); });
 function openSheet(id) { UI.open = id; $(id).hidden = false; syncOpts(); if (id === 'help') HELP.draw(); $(id).querySelector(id === 'help' ? 'h2' : 'button')?.focus(); } function closeSheet() { if (UI.open) $(UI.open).hidden = true; UI.open = null; }
 const wake = async () => { AUDIO.vol = OPT.vol; await AUDIO.init(); SND.init(); };
 function begin(mode) { wake(); show(null); closeSheet(); POST.fade = 1; IN.mouse = true; UI.last = mode; startMode(mode); lockMouse(); document.activeElement?.blur(); }
@@ -2777,7 +2805,7 @@ const DN = { easy: '기총과 플레어가 저절로 나가고 미사일은 무�
 function syncOpts() { document.querySelectorAll('[data-opt]').forEach((n) => { const k = n.dataset.opt; if (n.classList.contains('seg')) n.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === OPT[k])); else if (n.type === 'checkbox') n.checked = OPT[k]; else n.value = OPT[k]; }); $('diff-note').textContent = DN[OPT.diff]; }
 function syncBest() { const b = OPT.best; for (const n of document.querySelectorAll('[data-best]')) { const v = b[n.dataset.best]; n.textContent = v ? (n.dataset.best === 'race' ? fmtT(v, 2) : v.toLocaleString()) : ''; } }
 async function setOpt(k, v) { OPT[k] = v; store.save(); syncOpts(); if (k === 'vol') AUDIO.setVol(v); if (k === 'quality') applyQuality(); if (k === 'diff') GAME.D = DIFF[v]; if (k === 'time' && WORLD.time !== v) { UI.busy = true; try { applyTime(v); await bakeLight(); } finally { UI.busy = false; } } }
-document.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) { if (e.target.classList?.contains('sheet')) closeSheet(); return; } if (b.dataset.mode) begin(b.dataset.mode); else if (b.dataset.open) openSheet(b.dataset.open); else if ('close' in b.dataset) closeSheet(); else if (b.dataset.v) setOpt(b.parentNode.dataset.opt, b.dataset.v); else if (b.id === 'resume') pause(false); else if (b.id === 'restart' || b.id === 'again') { const m = UI.last; GAME.paused = false; begin(m); } else if (b.id === 'quit' || b.id === 'home') toMenu(); });
+document.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) { if (e.target.classList?.contains('sheet')) closeSheet(); return; } if (b.dataset.mode) begin(b.dataset.mode); else if (b.id === 'show-map') openMap(); else if (b.dataset.open) openSheet(b.dataset.open); else if ('close' in b.dataset) closeSheet(); else if (b.dataset.v) setOpt(b.parentNode.dataset.opt, b.dataset.v); else if (b.id === 'resume') pause(false); else if (b.id === 'restart' || b.id === 'again') { const m = UI.last; GAME.paused = false; begin(m); } else if (b.id === 'quit' || b.id === 'home') toMenu(); });
 document.addEventListener('input', (e) => { const k = e.target.dataset?.opt; if (k) setOpt(k, e.target.type === 'checkbox' ? e.target.checked : +e.target.value); });
 
 // =============================================================== QUALITY: fixed presets, or a scale that follows the measured frame time

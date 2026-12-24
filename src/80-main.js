@@ -9,6 +9,7 @@ addEventListener('mousedown', (e) => { if (TOUCH.on || !playing() || e.target !=
 addEventListener('mouseup', (e) => { if (e.button === 0) keys.delete('LMB'); }); addEventListener('contextmenu', (e) => e.preventDefault());
 addEventListener('keydown', (e) => {
   if (['Space', 'ArrowUp', 'ArrowDown', 'Tab'].includes(e.code) && playing()) e.preventDefault(); if (e.repeat) return;
+  if (UI.map) { if (e.code === 'Escape' || e.code === 'KeyN') { e.preventDefault(); closeMap(); } return; } if (e.code === 'KeyN' && playing()) return openMap();
   if (e.code === 'Escape') { if (UI.open) return closeSheet(); if (GAME.state === 'play' && !GAME.over) pause(!GAME.paused); return; } if (e.code === 'KeyM') { AUDIO.setMuted(!AUDIO.muted); feed(AUDIO.muted ? '소리 끔' : '소리 켬'); return; }
   if (!playing()) return; keys.add(e.code); if (e.code === 'KeyF') IN.msl = true; if (e.code === 'KeyG') IN.bomb = true; if (e.code === 'KeyX') IN.flare = true; if (e.code === 'KeyR' || e.code === 'Tab') IN.next = true; if (e.code === 'KeyC') { CAM.mode = (CAM.mode + 1) % 3; CAM.init = false; feed(`시점: ${CAMN[CAM.mode]}`); }
 });
@@ -25,6 +26,12 @@ function readInput(dt) {
 // =============================================================== SCREENS
 const show = (id) => ['title', 'pause', 'result'].forEach((k) => ($(k).hidden = k !== id));
 function pause(on) { if (GAME.state !== 'play' || GAME.over || on === GAME.paused) return; GAME.paused = on; keys.clear(); TOUCH.clear(); show(on ? 'pause' : null); $('pause-obj').textContent = GAME.objective; if (on) { SND.gun(0); SND.lock(0); document.exitPointerLock?.(); $('resume').focus(); } else { closeSheet(); lockMouse(); AUDIO.ctx?.resume?.(); } }
+// full-screen map: stops the game while it is open, then goes back to whatever was there before (flight, or the pause screen)
+function openMap() { if (GAME.state !== 'play' || GAME.over || UI.map) return; UI.map = { resume: !GAME.paused, armed: false }; GAME.paused = true; keys.clear(); TOUCH.clear(); SND.gun(0); SND.lock(0); document.exitPointerLock?.(); $('map').hidden = false; drawBigMap(); }
+function closeMap() { const m = UI.map; if (!m) return; UI.map = null; $('map').hidden = true; if (m.resume) { GAME.paused = false; lockMouse(); AUDIO.ctx?.resume?.(); } }
+addEventListener('pointerdown', (e) => { const m = UI.mini; if (!TOUCH.on || !m || !playing() || Math.hypot(e.clientX - m.x, e.clientY - m.y) > m.r * 1.15) return; e.preventDefault(); e.stopPropagation(); openMap(); }, true);
+$('map').addEventListener('pointerdown', () => { if (UI.map) UI.map.armed = true; }); $('map').addEventListener('click', (e) => { e.stopPropagation(); if (UI.map?.armed || e.detail === 0) closeMap(); }); // the tap that opened the map must not close it as well
+addEventListener('resize', () => { if (UI.map) requestAnimationFrame(drawBigMap); });
 function openSheet(id) { UI.open = id; $(id).hidden = false; syncOpts(); if (id === 'help') HELP.draw(); $(id).querySelector(id === 'help' ? 'h2' : 'button')?.focus(); } function closeSheet() { if (UI.open) $(UI.open).hidden = true; UI.open = null; }
 const wake = async () => { AUDIO.vol = OPT.vol; await AUDIO.init(); SND.init(); };
 function begin(mode) { wake(); show(null); closeSheet(); POST.fade = 1; IN.mouse = true; UI.last = mode; startMode(mode); lockMouse(); document.activeElement?.blur(); }
@@ -34,7 +41,7 @@ const DN = { easy: '기총과 플레어가 저절로 나가고 미사일은 무�
 function syncOpts() { document.querySelectorAll('[data-opt]').forEach((n) => { const k = n.dataset.opt; if (n.classList.contains('seg')) n.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === OPT[k])); else if (n.type === 'checkbox') n.checked = OPT[k]; else n.value = OPT[k]; }); $('diff-note').textContent = DN[OPT.diff]; }
 function syncBest() { const b = OPT.best; for (const n of document.querySelectorAll('[data-best]')) { const v = b[n.dataset.best]; n.textContent = v ? (n.dataset.best === 'race' ? fmtT(v, 2) : v.toLocaleString()) : ''; } }
 async function setOpt(k, v) { OPT[k] = v; store.save(); syncOpts(); if (k === 'vol') AUDIO.setVol(v); if (k === 'quality') applyQuality(); if (k === 'diff') GAME.D = DIFF[v]; if (k === 'time' && WORLD.time !== v) { UI.busy = true; try { applyTime(v); await bakeLight(); } finally { UI.busy = false; } } }
-document.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) { if (e.target.classList?.contains('sheet')) closeSheet(); return; } if (b.dataset.mode) begin(b.dataset.mode); else if (b.dataset.open) openSheet(b.dataset.open); else if ('close' in b.dataset) closeSheet(); else if (b.dataset.v) setOpt(b.parentNode.dataset.opt, b.dataset.v); else if (b.id === 'resume') pause(false); else if (b.id === 'restart' || b.id === 'again') { const m = UI.last; GAME.paused = false; begin(m); } else if (b.id === 'quit' || b.id === 'home') toMenu(); });
+document.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) { if (e.target.classList?.contains('sheet')) closeSheet(); return; } if (b.dataset.mode) begin(b.dataset.mode); else if (b.id === 'show-map') openMap(); else if (b.dataset.open) openSheet(b.dataset.open); else if ('close' in b.dataset) closeSheet(); else if (b.dataset.v) setOpt(b.parentNode.dataset.opt, b.dataset.v); else if (b.id === 'resume') pause(false); else if (b.id === 'restart' || b.id === 'again') { const m = UI.last; GAME.paused = false; begin(m); } else if (b.id === 'quit' || b.id === 'home') toMenu(); });
 document.addEventListener('input', (e) => { const k = e.target.dataset?.opt; if (k) setOpt(k, e.target.type === 'checkbox' ? e.target.checked : +e.target.value); });
 
 // =============================================================== QUALITY: fixed presets, or a scale that follows the measured frame time

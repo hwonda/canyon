@@ -10,8 +10,9 @@ const bar = (x, y, w, h, v, col, bg = 'rgba(16,8,4,.5)') => { hx.fillStyle = bg;
 const wrap = (s, sz, w) => { hx.font = FN.replace('{s}', Math.round(sz * HS)); const o = ['']; for (const q of s.split(' ')) { const l = o[o.length - 1], t = l ? l + ' ' + q : q; if (l && hx.measureText(t).width > w) o.push(q); else o[o.length - 1] = t; } return o; };
 const wrapEven = (s, sz, w) => { const a = wrap(s, sz, w); if (a.length < 2) return a; for (let k = 0.55; k < 1; k += 0.05) { const b = wrap(s, sz, w * k); if (b.length === a.length) return b; } return a; }; // no single word left on the last line
 const pj = V3(), scr = (p, y = 0) => { pj.set(p.x, p.y + y, p.z).applyMatrix4(camera.matrixWorldInverse); const b = pj.z > -0.5; pj.applyMatrix4(camera.projectionMatrix); return { x: (pj.x * 0.5 + 0.5) * HW, y: (0.5 - pj.y * 0.5) * HH, b }; };
-let mapC = null;
-function buildMap() { const N = 1024; mapC = document.createElement('canvas'); mapC.width = mapC.height = N; const x = mapC.getContext('2d'), im = x.createImageData(N, N), st = NM / N; for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const k = (j * st | 0) * NM + (i * st | 0), h = HM.h[k], e = HM.h[Math.min(k + 8, NM * NM - 1)], s = clamp(0.5 + (h - e) / 90, 0, 1), o = (j * N + i) * 4; let r, g, b, a = 215; if (h < 0) { r = 96; g = 168; b = 196; } else if (h < 32) { r = 226; g = 178; b = 118; a = 200; } else { const t = clamp(h / 600); r = lerp(74, 128, t) * (0.5 + s); g = lerp(38, 74, t) * (0.5 + s); b = lerp(26, 50, t) * (0.5 + s); } im.data[o] = r; im.data[o + 1] = g; im.data[o + 2] = b; im.data[o + 3] = a; } x.putImageData(im, 0, 0); }
+let mapC = null, mapL = null;
+function buildMap() { mapC = paintMap(1024); }
+function paintMap(N) { const cv = document.createElement('canvas'); cv.width = cv.height = N; const x = cv.getContext('2d'), im = x.createImageData(N, N), st = NM / N; for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const k = (j * st | 0) * NM + (i * st | 0), h = HM.h[k], e = HM.h[Math.min(k + 8, NM * NM - 1)], s = clamp(0.5 + (h - e) / 90, 0, 1), o = (j * N + i) * 4; let r, g, b, a = 215; if (h < 0) { r = 96; g = 168; b = 196; } else if (h < 32) { r = 226; g = 178; b = 118; a = 200; } else { const t = clamp(h / 600); r = lerp(74, 128, t) * (0.5 + s); g = lerp(38, 74, t) * (0.5 + s); b = lerp(26, 50, t) * (0.5 + s); } im.data[o] = r; im.data[o + 1] = g; im.data[o + 2] = b; im.data[o + 3] = a; } x.putImageData(im, 0, 0); return cv; }
 function drawRadar(x, y, R) {
   const rng = 2600, hd = Math.atan2(P.vel.z, P.vel.x), sc = R / rng; hx.save(); hx.beginPath(); hx.arc(x, y, R, 0, 7); hx.fillStyle = 'rgba(24,12,7,.62)'; hx.fill(); hx.clip(); hx.translate(x, y); hx.rotate(-hd - Math.PI / 2); const k = sc * (HALF * 2 / 1024); hx.globalAlpha = 0.9; hx.drawImage(mapC, (-HALF - P.pos.x) * sc, (-HALF - P.pos.z) * sc, 1024 * k, 1024 * k); hx.globalAlpha = 1; hx.restore();
   const pt = (p) => { const dx = p.x - P.pos.x, dz = p.z - P.pos.z, c = Math.cos(-hd - Math.PI / 2), s = Math.sin(-hd - Math.PI / 2); let a = (dx * c - dz * s) * sc, b = (dx * s + dz * c) * sc; const l = Math.hypot(a, b), o = l > R - 5; if (o) { a *= (R - 5) / l; b *= (R - 5) / l; } return [x + a, y + b, o]; };
@@ -19,6 +20,21 @@ function drawRadar(x, y, R) {
   for (const m of MS) if (!m.friendly && !m.lost) { const [a, b] = pt(m.pos); hx.fillStyle = Math.sin(GAME.time * 25) > 0 ? '#fff' : COL.r; hx.beginPath(); hx.arc(a, b, 3.4 * HS, 0, 7); hx.fill(); }
   if (GAME.mode === 'race' && GATES[GAME.gate]) { const [a, b] = pt(GATES[GAME.gate].p); arc(a, b, 4 * HS, 0, 7, COL.a, 2); }
   hx.fillStyle = COL.w; hx.beginPath(); hx.moveTo(x, y - 8 * HS); hx.lineTo(x + 5.5 * HS, y + 6 * HS); hx.lineTo(x, y + 3 * HS); hx.lineTo(x - 5.5 * HS, y + 6 * HS); hx.fill(); arc(x, y, R, 0, 7, COL.w, 1.3, 0.75);
+}
+// the whole canyon, north up, filling the page: only drawn while the map is open, and the game stands still behind it
+function drawBigMap() {
+  const cv = $('map-c'), W = innerWidth, H = innerHeight, d = Math.min(devicePixelRatio || 1, 2), I = TOUCH.ins, x = cv.getContext('2d'); cv.width = W * d; cv.height = H * d; x.setTransform(d, 0, 0, d, 0, 0); mapL ??= paintMap(Math.min(2048, NM));
+  const w = W - I.l - I.r, h = H - I.t - I.b, k = Math.min(w, h) / (HALF * 2), ox = I.l + w / 2, oy = I.t + h / 2, at = (p) => [ox + p.x * k, oy + p.z * k], u = clamp(Math.min(W, H) / 620, 0.8, 1.5);
+  x.fillStyle = '#1b0f09'; x.fillRect(0, 0, W, H); x.imageSmoothingQuality = 'high'; x.drawImage(mapL, ox - HALF * k, oy - HALF * k, HALF * 2 * k, HALF * 2 * k);
+  const dot = (p, r, col) => { const [a, b] = at(p); x.beginPath(); x.arc(a, b, r * u, 0, 7); x.fillStyle = col; x.fill(); x.lineWidth = 1.5 * u; x.strokeStyle = 'rgba(16,8,4,.75)'; x.stroke(); };
+  const name = (s, p, col) => { const [a, b] = at(p); x.font = FN.replace('{s}', Math.round(15 * u)); const hw = x.measureText(s).width / 2 + 6; x.textAlign = 'center'; x.lineJoin = 'round'; x.lineWidth = 4 * u; x.strokeStyle = 'rgba(16,8,4,.8)'; const c = clamp(a, I.l + hw, W - I.r - hw), e = b < oy ? b + 25 * u : b - 13 * u; x.strokeText(s, c, e); x.fillStyle = col; x.fillText(s, c, e); };
+  const line = (s0, s1, col, lw) => { x.beginPath(); for (let s = s0; s < s1; s += 60) x.lineTo(...at(pathAt(s))); x.lineWidth = lw * u; x.strokeStyle = col; x.lineJoin = x.lineCap = 'round'; x.stroke(); };
+  if (GAME.mode === 'strike' || GAME.mode === 'race') { const end = GAME.mode === 'race' ? GATES[GATES.length - 1].s : path.cpS[19]; line(GAME.s, end, 'rgba(16,8,4,.5)', 5); line(GAME.s, end, COL.a, 2.2); }
+  if (GAME.mode === 'race') GATES.forEach((g, i) => i >= GAME.gate && dot(g.p, i === GAME.gate ? 6 : 3.2, i === GAME.gate ? COL.a : COL.w));
+  for (const e of E) if (!e.dead && e !== GAME.boss) dot(e.pos, e.air ? 4.5 : 3, e.air ? '#ff2f1c' : COL.r);
+  for (const m of MS) if (!m.friendly && !m.lost) dot(m.pos, 3, '#fff');
+  if (GAME.boss && !GAME.boss.dead) { dot(GAME.boss.pos, 8, '#ff2f1c'); name(GAME.boss.name, GAME.boss.pos, COL.w); }
+  const [a, b] = at(P.pos); x.save(); x.translate(a, b); x.rotate(Math.atan2(P.vel.z, P.vel.x) + Math.PI / 2); x.scale(u, u); x.beginPath(); x.moveTo(0, -15); x.lineTo(10, 11); x.lineTo(0, 5); x.lineTo(-10, 11); x.closePath(); x.lineWidth = 4; x.strokeStyle = 'rgba(16,8,4,.85)'; x.lineJoin = 'round'; x.stroke(); x.fillStyle = COL.c; x.fill(); x.restore();
 }
 function drawHud(dt) {
   hx.clearRect(0, 0, HW, HH); if (GAME.mode === 'menu' || GAME.over || GAME.paused || UI.hideHud) return; const S = HS, cx = HW / 2, cy = HH / 2, m = 30 * S, ck = CAM.mode === 2;
@@ -45,7 +61,7 @@ function drawHud(dt) {
   else if (!P.dead) { txt(String(Math.round(P.v * 3.6)), cx - gx, sy, 34, COL.w, 'right'); txt('km/h', cx - gx + 6 * S, sy, 13, COL.d); const alt = Math.max(0, Math.round(P.agl || 0)); txt(String(alt), cx + gx, sy, 34, alt < 30 ? COL.a : COL.w, 'left'); hx.font = FN.replace('{s}', Math.round(34 * S)); txt('m', cx + gx + hx.measureText(String(alt)).width + 5 * S, sy, 13, COL.d); txt(`${J.n.toFixed(1)} G`, cx - gx, sy + 22 * S, 14, J.n > 7 ? COL.a : COL.d, 'right'); }
   if (GAME.near > 0.25) { txt('초저공  충전 중', cx + gx, sy + 21 * S, 14, COL.a, up ? 'right' : 'left', GAME.near); }
   // radar, hull, burner: bottom left, or top left when the thumbs need the bottom
-  const R = (tc ? 36 : 88) * S, rx = ml + R, ry = tc ? mt + R : HH - m - R; drawRadar(rx, ry, R); const bx0 = rx + R + (tc ? 12 : 20) * S, bw = (tc ? 96 : 188) * S;
+  const R = (tc ? 36 : 88) * S, rx = ml + R, ry = tc ? mt + R : HH - m - R; drawRadar(rx, ry, R); UI.mini = { x: rx, y: ry, r: R }; const bx0 = rx + R + (tc ? 12 : 20) * S, bw = (tc ? 96 : 188) * S;
   if (tc) { const b = (n, y, v, c) => { txt(n, bx0, y, 12.5, COL.d); bar(bx0, y + 6 * S, bw, 5 * S, v, c); }; b('기체', ry - 20 * S, P.hp / 100, P.hp < 30 ? COL.r : COL.w); b('애프터버너', ry + 14 * S, P.boost / 100, P.lockout ? COL.r : COL.a); } else {
   txt('기체', bx0, ry + 22 * S, 14, COL.d); txt(`${Math.ceil(clamp(P.hp, 0, 100))}`, bx0 + bw, ry + 22 * S, 19, P.hp < 30 ? COL.r : COL.w, 'right'); bar(bx0, ry + 29 * S, bw, 7 * S, P.hp / 100, P.hp < 30 ? COL.r : COL.w); txt('애프터버너', bx0, ry + 60 * S, 14, COL.d); bar(bx0, ry + 67 * S, bw, 7 * S, P.boost / 100, P.lockout ? COL.r : COL.a); if (GAME.near > 0.3) { hx.fillStyle = 'rgba(255,255,255,.8)'; hx.fillRect(bx0 + bw * P.boost / 100 - 3, ry + 65 * S, 3, 11 * S); } }
   // right bottom: stores
