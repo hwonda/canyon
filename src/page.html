@@ -13,7 +13,6 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@500;600;700&display=swap">
 <style>/*STYLE*/</style>
-<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
 </head>
 <body>
 <canvas id="c"></canvas><canvas id="hud"></canvas><i id="safe"></i><div id="deck" hidden aria-label="조작 버튼"></div>
@@ -50,7 +49,8 @@
   <p class="note" id="diff-note"></p>
   <label class="row"><span>언어</span><select data-opt="lang"></select></label>
   <div class="row"><span>시간대</span><div class="seg" data-opt="time"><button data-v="dusk">해 질 녘</button><button data-v="day">한낮</button></div></div>
-  <div class="row"><span>화질</span><div class="seg" data-opt="quality"><button data-v="auto">자동</button><button data-v="low">낮음</button><button data-v="mid">중간</button><button data-v="high">높음</button></div></div>
+  <div class="row"><span>화질</span><div class="seg" data-opt="quality"><button data-v="auto">자동</button><button data-v="min">최저</button><button data-v="low">낮음</button><button data-v="mid">중간</button><button data-v="high">높음</button></div></div>
+  <div class="row"><span>초당 프레임</span><div class="seg" data-opt="fps"><button data-v="auto">자동</button><button data-v="30">30</button></div></div>
   <label class="row"><span>조종 감도</span><input type="range" data-opt="sens" min="0.3" max="2.5" step="0.05"></label>
   <label class="row"><span>상하 반전</span><input type="checkbox" data-opt="invert"></label>
   <label class="row"><span>전체 음량</span><input type="range" data-opt="vol" min="0" max="1" step="0.02"></label>
@@ -61,6 +61,5 @@
   <div id="keymap"></div><button class="big" data-close>닫기</button></div></section>
 
 <noscript>이 게임은 자바스크립트가 필요합니다.</noscript>
-<script src="assets/gfx.js"></script>
-<script type="module">/*SCRIPT*/</script>
+<!--SCRIPT-->
 </body></html>

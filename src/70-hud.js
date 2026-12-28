@@ -1,7 +1,7 @@
 // =============================================================== HUD (2D canvas over the scene)
 const hc = $('hud'), hx = hc.getContext('2d'); let HW = 0, HH = 0, HS = 1;
 const COL = { w: '#f6f1e7', a: '#ffc45e', r: '#ff5b45', d: '#d8cdbc', c: '#9fe3ff' };
-function sizeHud() { const d = Math.min(devicePixelRatio || 1, 2); HW = VIEW.w; HH = VIEW.h; HS = TOUCH.on ? clamp(Math.min(HW, HH) / 400, 0.84, 1.35) : clamp(Math.min(HW / 1500, HH / 820), 0.72, 1.5); hc.width = HW * d; hc.height = HH * d; hx.setTransform(d, 0, 0, d, 0, 0); }
+function sizeHud() { const d = Math.min(devicePixelRatio || 1, QUAL.hud || 2); HW = VIEW.w; HH = VIEW.h; HS = TOUCH.on ? clamp(Math.min(HW, HH) / 400, 0.84, 1.35) : clamp(Math.min(HW / 1500, HH / 820), 0.72, 1.5); hc.width = HW * d; hc.height = HH * d; hx.setTransform(d, 0, 0, d, 0, 0); }
 const txt = (s, x, y, sz = 16, col = COL.w, al = 'left', a = 1) => { s = _t(s); hx.font = LANG.fn.replace('{s}', Math.round(sz * HS)); hx.textAlign = al; hx.globalAlpha = a; hx.lineWidth = 3.2 * HS; hx.lineJoin = 'round'; hx.strokeStyle = 'rgba(16,8,4,.55)'; hx.strokeText(s, x, y); hx.fillStyle = col; hx.fillText(s, x, y); hx.globalAlpha = 1; };
 const ln = (pts, col = COL.w, w = 1.6, a = 1) => { hx.globalAlpha = a; hx.lineCap = 'round'; for (const [c, k] of [['rgba(16,8,4,.45)', w + 2], [col, w]]) { hx.strokeStyle = c; hx.lineWidth = k * HS; hx.beginPath(); pts.forEach(([x, y], i) => (i ? hx.lineTo(x, y) : hx.moveTo(x, y))); hx.stroke(); } hx.globalAlpha = 1; };
 const arc = (x, y, r, a0, a1, col = COL.w, w = 1.6, a = 1) => { hx.globalAlpha = a; for (const [c, k] of [['rgba(16,8,4,.45)', w + 2], [col, w]]) { hx.strokeStyle = c; hx.lineWidth = k * HS; hx.beginPath(); hx.arc(x, y, r, a0, a1); hx.stroke(); } hx.globalAlpha = 1; };

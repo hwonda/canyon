@@ -41,17 +41,13 @@ const DN = { easy: '기총과 플레어가 저절로 나가고 미사일은 무�
 const LVNOTE = { easy: '자동 기총과 플레어, 미사일 무제한, 점수 0.2배', normal: '자동 기총, 빠른 무기 충전, 점수 1배', hard: '보조 없이 직접 조종, 점수 5배' }; // one line on the title screen
 function syncOpts() { document.querySelectorAll('[data-opt]').forEach((n) => { const k = n.dataset.opt; if (n.classList.contains('seg')) n.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === OPT[k])); else if (n.type === 'checkbox') n.checked = OPT[k]; else n.value = OPT[k]; }); $('diff-note').textContent = _t(DN[OPT.diff]); $('level-note').textContent = _t(LVNOTE[OPT.diff]); }
 function syncBest() { const b = OPT.best; for (const n of document.querySelectorAll('[data-best]')) { const v = b[n.dataset.best]; n.textContent = v ? (n.dataset.best === 'race' ? _t('최고 기록 {0}', fmtT(v, 2)) : _t('최고 점수 {0}', v.toLocaleString())) : ''; } }
-async function setOpt(k, v) { OPT[k] = v; store.save(); syncOpts(); if (k === 'lang') { LANG.set(v); syncOpts(); syncBest(); MENU.pick(MENU.sel, true); relayout(); if (!$('title').hidden && !UI.open) MENU.open(); if (GAME.paused) $('pause-obj').textContent = _t(GAME.objective); } if (k === 'vol') AUDIO.setVol(v); if (k === 'quality') applyQuality(); if (k === 'diff') GAME.D = DIFF[v]; if (k === 'time' && WORLD.time !== v) { UI.busy = true; try { applyTime(v); await bakeLight(); } finally { UI.busy = false; } } }
+async function setOpt(k, v) { OPT[k] = v; store.save(); syncOpts(); if (k === 'lang') { LANG.set(v); syncOpts(); syncBest(); MENU.pick(MENU.sel, true); relayout(); if (!$('title').hidden && !UI.open) MENU.open(); if (GAME.paused) $('pause-obj').textContent = _t(GAME.objective); } if (k === 'vol') AUDIO.setVol(v); if (k === 'quality' || k === 'fps') { if (k === 'quality') delete OPT.auto; applyQuality(); } if (k === 'diff') GAME.D = DIFF[v]; if (k === 'time' && WORLD.time !== v) { UI.busy = true; try { await loadPic(SKY[v].key); applyTime(v); await bakeLight(); } finally { UI.busy = false; } } }
 document.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) { if (e.target.classList?.contains('sheet')) closeSheet(); return; } if (MENU.busy) return; if (b.dataset.mode) MENU.tap(b.dataset.mode); else if (b.id === 'go') MENU.start(); else if (b.id === 'show-map') openMap(); else if (b.dataset.open) openSheet(b.dataset.open); else if ('close' in b.dataset) closeSheet(); else if (b.dataset.v) { setOpt(b.parentNode.dataset.opt, b.dataset.v); if (e.detail && b.closest('#title')) MENU.open(); } else if (b.id === 'resume') pause(false); else if (b.id === 'restart' || b.id === 'again') { const m = UI.last; GAME.paused = false; begin(m); } else if (b.id === 'quit' || b.id === 'home') toMenu(); });
 document.addEventListener('input', (e) => { const k = e.target.dataset?.opt; if (k) setOpt(k, e.target.type === 'checkbox' ? e.target.checked : e.target.type === 'range' ? +e.target.value : e.target.value); });
 
-// =============================================================== QUALITY: fixed presets, or a scale that follows the measured frame time
-const PRE = PHONE ? { low: [1.25, 0, 0.85], mid: [1.5, 2, 1], high: [2.25, 4, 1] } : { low: [1, 0, 0.62], mid: [1, 2, 0.85], high: [1.5, 4, 1] }; const FT = { acc: 0, n: 0, hold: 0, bad: 0 };
-function applyQuality() { const [d, m, s] = PRE[OPT.quality] || (PHONE ? [2, 2, 0.72] : [1.25, 4, 1]); QUAL.dpr = d; QUAL.msaa = m; POST.scale = s; sizePost(true); }
-function adapt(raw) { if (OPT.quality !== 'auto' || document.hidden || raw > 0.25) return; FT.acc += raw; if (++FT.n < 60) return; const ms = FT.acc / FT.n * 1000; FT.acc = FT.n = 0; FT.ms = ms; if (ms > 21 && POST.scale > 0.55) { POST.scale = Math.max(0.55, POST.scale * (ms > 30 ? 0.8 : 0.9)); if (ms > 30 && QUAL.msaa > 2) QUAL.msaa = 2; FT.hold = 20; sizePost(true); } else if (ms < 17.2 && POST.scale < 1 && --FT.hold < 0) { POST.scale = Math.min(1, POST.scale * 1.08); FT.hold = 20; sizePost(true); } }
 
 // =============================================================== FRAME
-const _pv = V3(); let lastT = 0, dispT = 0, sprayT = 0, dopp = 1, lastD = 0;
+const _pv = V3(); let hudT = 0, hudN = 0, lastT = 0, dispT = 0, sprayT = 0, dopp = 1, lastD = 0;
 function lowFx(dt) { // spray over the river, dust over sand
   if (P.dead) return; sprayT -= dt; if (sprayT > 0) return; const h = P.agl; if (h > 26 || P.v < 120) return; sprayT = 0.022; const k = 1 - h / 26, x = P.pos.x - P.fwd.x * 14, z = P.pos.z - P.fwd.z * 14, g = groundH(x, z), wet = sampleH(x, z) < 0.05;
   for (const s of [-1, 1]) PT.add(x + P.right.x * s * 3 + rnd(-1, 1), g + 0.6, z + P.right.z * s * 3 + rnd(-1, 1), P.vel.x * 0.12 + P.right.x * s * rnd(6, 16), rnd(3, 11) * k + 1, P.vel.z * 0.12 + P.right.z * s * rnd(6, 16), rnd(0.8, wet ? 1.6 : 3), 1.2, rnd(5, 9) * (0.5 + k), ...(wet ? [0.82, 0.84, 0.84] : [0.48, 0.31, 0.21]), (wet ? 0.5 : 0.42) * k, 0, 1.5, wet ? -5 : 0.5);
@@ -61,7 +57,7 @@ function sim(dt) {
   stepPlayer(dt); stepWeapons(dt); stepMissiles(dt); stepEnemies(dt); stepMode(dt); lowFx(dt); damageFx(dt); stepFx(dt, GAME.time); GAME.time += dt;
 }
 function frame(now) {
-  requestAnimationFrame(frame); const raw = Math.min(1, (now - lastT) / 1000); lastT = now; if (UI.busy || UI.manual) return; adapt(raw); step(Math.min(raw, 0.05), now / 1000); }
+  requestAnimationFrame(frame); const gap = frameGap(); if (gap && now - lastT < gap) return; const raw = Math.min(1, (now - lastT) / 1000); lastT = now; if (UI.busy || UI.manual) return; adapt(raw); step(Math.min(raw, 0.05), now / 1000); }
 function step(real, clock) {
   let dt = GAME.paused ? 0 : real; if (GAME.slowT > 0) { GAME.slowT -= real; GAME.slow = damp(GAME.slow, 0.3, 10, real); } else GAME.slow = damp(GAME.slow, 1, 4, real); dt *= GAME.slow; if (GAME.count > 0 && !GAME.paused) { stepRace(dt); GAME.time += dt; }
   TOUCH.sync(); if (!GAME.paused) readInput(real); const run = dt > 0 && !(GAME.count > 0), n = dt > 0.021 ? 2 : 1;
@@ -83,17 +79,21 @@ function step(real, clock) {
   const jv = jet.visible; if (GAME.mode === 'race' && ghost?.visible) ghost.children[0].visible = true; updateTerrain(camera); updateScatter(camera); renderJetShadow();
   renderer.setRenderTarget(sceneRT); renderer.setClearColor(0, 1); renderer.clear(); if (ck) jet.visible = false; renderer.render(scene, camera);
   if (ck) { jet.visible = jv; const nr = camera.near, fr = camera.far; camera.near = 0.03; camera.far = 60; camera.updateProjectionMatrix(); camera.layers.set(5); renderer.setRenderTarget(sceneRT); renderer.clearDepth(); renderer.render(scene, camera); camera.layers.set(0); camera.near = nr; camera.far = fr; camera.updateProjectionMatrix(); }
-  renderPost(); drawHud(GAME.paused ? 0 : real);
+  renderPost(); hudT += GAME.paused ? 0 : real; if (++hudN >= (QUAL.skip || 1) || GAME.paused) { drawHud(hudT); hudT = hudN = 0; }
 }
 // =============================================================== BOOT
 (async () => {
   LANG.scan(); LANG.nodes.forEach((f) => f()); // the help sheet was built in Korean after the first pass
   if (!renderer.capabilities.isWebGL2) throw new Error(_t('WebGL2 를 지원하지 않는 브라우저입니다.')); if (!FRT) throw new Error(_t('이 기기의 그래픽 칩은 지형 계산을 지원하지 않습니다.'));
-  loadMsg('바위 사진을 푸는 중', 0.08); await nextFrame(); await loadImages(); loadMsg('협곡을 깎는 중', 0.3); await nextFrame(); await buildHeight(); loadMsg('햇빛을 계산하는 중', 0.6); await nextFrame();
-  buildSky(); buildTerrain(); buildWater(); buildScatter(); buildPieces(); buildMap(); applyTime(QS.get('time') || OPT.time); await bakeLight(0.6, 0.85); applyQuality(); sizeHud(); loadMsg('기체를 점검하는 중', 0.92); await nextFrame();
+  loadMsg('바위 사진을 푸는 중', 0.08); await nextFrame(); const time0 = SKY[QS.get('time')] ? QS.get('time') : OPT.time; await loadImages(time0);
+  // the browser builds shaders in the background, so they are ordered before the terrain work. They must be built for the picture buffer: the screen itself needs different ones
+  const prebuild = () => { renderer.setRenderTarget(sceneRT); renderer.compile(scene, camera); renderer.setRenderTarget(null); }; buildSky(); buildTerrain(); buildWater(); buildScatter(); applyTime(time0); applyQuality(); prebuild();
+  loadMsg('협곡을 깎는 중', 0.3); await nextFrame(); await buildHeight(); loadMsg('햇빛을 계산하는 중', 0.6); await nextFrame();
+  buildPieces(); buildMap(); await bakeLight(0.6, 0.85); loadMsg('기체를 점검하는 중', 0.92); await nextFrame(); if (!QS.has('nomerge')) mergeJet();
   try { await Promise.race([Promise.all([document.fonts.load("600 20px 'Saira Semi Condensed'", '0123'), document.fonts.load("600 20px 'Pretendard Variable'", '협곡')]), new Promise((r) => setTimeout(r, 1500))]); } catch (e) { /* system font */ }
   // compile the effect and model shaders before play so the first explosion does not stall
-  const warm = ['truck', 'fighter', 'heli', 'missile', 'bunker'].map((k) => { const m = MODEL[k](); m.position.copy(P.pos); scene.add(m); return m; }); trails[0].start().push(V3(), 0); PT.add(0, 0, 0, 0, 0, 0, 0.1, 1, 1, 1, 1, 1, 1); TR.begin(); TR.line(0, 0, 0, 1, 1, 1, 1, 1, 1, 1); TR.end(); renderer.compile(scene, camera); warm.forEach((m) => scene.remove(m));
+  const warm = ['truck', 'fighter', 'heli', 'missile', 'bunker'].map((k) => { const m = MODEL[k](); m.position.copy(P.pos); scene.add(m); return m; }); trails[0].start().push(V3(), 0); PT.add(0, 0, 0, 0, 0, 0, 0.1, 1, 1, 1, 1, 1, 1); TR.begin(); TR.line(0, 0, 0, 1, 1, 1, 1, 1, 1, 1); TR.end(); prebuild(); warm.forEach((m) => scene.remove(m));
   toMenu(); step(0.016, 0); syncOpts(); $('load').classList.add('done'); setTimeout(() => $('load').remove(), 1000); relayout(); addEventListener('resize', relayout); addEventListener('orientationchange', () => setTimeout(relayout, 250)); requestAnimationFrame((t) => { lastT = t; frame(t); });
-  if (QS.has('dev')) window.__ev = (s) => eval(s); window.__ready = true;
+  if (QS.has('dev')) window.__ev = (s) => eval(s); // @dev-only
+  window.__ready = true;
 })().catch((e) => { console.error(e.stack || e); $('load-msg').textContent = _t('실행하지 못했습니다. ') + (e.message || e); window.__err = String(e); });

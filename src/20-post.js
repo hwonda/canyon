@@ -43,7 +43,7 @@ function sizePost(force) {
   renderer.setSize(w, h, false); camera.aspect = VIEW.w / VIEW.h; camera.updateProjectionMatrix();
   sceneRT?.dispose(); POST.mips.forEach((m) => m.dispose()); POST.rays?.dispose();
   sceneRT = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: QUAL.msaa, depthBuffer: true });
-  POST.mips = []; let mw = w >> 1, mh = h >> 1; for (let i = 0; i < 6 && mh > 8; i++) { POST.mips.push(new THREE.WebGLRenderTarget(mw, mh, { type: THREE.HalfFloatType, depthBuffer: false })); mw >>= 1; mh >>= 1; }
+  POST.mips = []; let mw = w >> 1, mh = h >> 1; for (let i = 0; i < (QUAL.mips || 6) && mh > 8; i++) { POST.mips.push(new THREE.WebGLRenderTarget(mw, mh, { type: THREE.HalfFloatType, depthBuffer: false })); mw >>= 1; mh >>= 1; }
   POST.rays = new THREE.WebGLRenderTarget(w >> 2, h >> 2, { type: THREE.HalfFloatType, depthBuffer: false });
 }
 const _sv = V3(), _cf = V3();
@@ -52,8 +52,8 @@ function renderPost() {
   M.forEach((m, i) => { DOWN.uniforms.t.value = src.texture; DOWN.uniforms.px.value.set(1 / src.width, 1 / src.height); DOWN.uniforms.uFirst.value = i ? 0 : 1; blit(DOWN, m); src = m; });
   for (let i = M.length - 1; i > 0; i--) { UP.uniforms.t.value = M[i].texture; UP.uniforms.px.value.set(1 / M[i].width, 1 / M[i].height); UP.uniforms.k.value = 0.95; blit(UP, M[i - 1]); }
   camera.getWorldDirection(_cf); const facing = _cf.dot(SUN_DIR); let on = 0;
-  if (facing > 0.1) { _sv.copy(camera.position).addScaledVector(SUN_DIR, 5000).project(camera); on = smooth(0.25, 0.8, facing) * (1 - smooth(1.1, 1.9, Math.max(Math.abs(_sv.x), Math.abs(_sv.y)))); }
-  RAYS.uniforms.t.value = sceneRT.texture; RAYS.uniforms.uSun.value.set(_sv.x * 0.5 + 0.5, _sv.y * 0.5 + 0.5, on * 2.2);
+  if (facing > 0.1 && QUAL.rays !== false) { _sv.copy(camera.position).addScaledVector(SUN_DIR, 5000).project(camera); on = smooth(0.25, 0.8, facing) * (1 - smooth(1.1, 1.9, Math.max(Math.abs(_sv.x), Math.abs(_sv.y)))); }
+  if (QUAL.rays === false) POST.blur = 0; RAYS.uniforms.t.value = sceneRT.texture; RAYS.uniforms.uSun.value.set(_sv.x * 0.5 + 0.5, _sv.y * 0.5 + 0.5, on * 2.2);
   if (on > 0.001) blit(RAYS, POST.rays); else { renderer.setRenderTarget(POST.rays); renderer.setClearColor(0, 1); renderer.clear(); }
   const vis = on > 0 && losClear(camera.position, _cf.copy(camera.position).addScaledVector(SUN_DIR, 1800)) ? 1 : 0; POST.sunVis = damp(POST.sunVis || 0, vis, 12, 0.016);
   const u = FINAL.uniforms; u.t.value = sceneRT.texture; u.tB.value = M[0].texture; u.tR.value = POST.rays.texture; u.uExp.value = WORLD.S.exp; u.uBlur.value = POST.blur; u.uDmg.value = POST.dmg; u.uG.value = POST.gloc; u.uFade.value = POST.fade; u.uAsp.value = camera.aspect; u.uWarm.value = WORLD.S.warm; u.uSat.value = POST.sat;

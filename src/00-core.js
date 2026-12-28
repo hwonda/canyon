@@ -19,7 +19,7 @@ const loadMsg = (t, p) => { if (!$('load-msg')) return; $('load-msg').textConten
 // ---------------------------------------------------------------- saved options and records
 const store = (() => {
   let d = {}; try { d = JSON.parse(localStorage.getItem('canyon2') || '{}'); } catch (e) { d = {}; }
-  const o = Object.assign({ diff: 'normal', quality: 'auto', time: 'dusk', sens: 1, invert: false, vol: 0.5, music: 0.35, best: {} }, d);
+  const o = Object.assign({ diff: 'normal', quality: 'auto', fps: 'auto', time: 'dusk', sens: 1, invert: false, vol: 0.5, music: 0.35, best: {} }, d);
   return { o, save() { try { localStorage.setItem('canyon2', JSON.stringify(o)); } catch (e) { /* storage may be blocked */ } } };
 })();
 const OPT = store.o;
@@ -90,18 +90,17 @@ vec3 lit(vec3 alb, vec3 n, float vis, float ao, vec3 wp){
   return alb * (uSunCol*nl*vis + sky + bnc + flashes(wp, n)); }
 `;
 
-// ---------------------------------------------------------------- images: base64 bundle, so the page also runs from file://
-const IMG = {};
-async function loadImages() {
-  if (!window.__GFX) await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'assets/gfx.js'; s.onload = res; s.onerror = () => rej(new Error(_t('assets/gfx.js 를 읽지 못했습니다'))); document.head.appendChild(s); });
-  await Promise.all(Object.entries(window.__GFX).map(async ([k, src]) => {
-    const im = new Image(); im.src = src; await im.decode();
-    const t = new THREE.Texture(im); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.colorSpace = k.endsWith('_nor') || k.startsWith('sky') ? THREE.NoColorSpace : THREE.SRGBColorSpace;
-    if (k.startsWith('sky')) { t.wrapT = THREE.ClampToEdgeWrapping; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; }
-    t.needsUpdate = true; IMG[k] = t;
-  }));
-  window.__GFX = null;
+// ---------------------------------------------------------------- images: separate files on a web server; the base64 bundle when the page is opened straight from disk
+const IMG = {}, PICS = ['cliff', 'cliff_nor', 'face', 'face_nor', 'ground', 'ground_nor', 'sand'], DISK = location.protocol === 'file:'; let bundle = null;
+const readBundle = () => (bundle ??= new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'assets/gfx.js'; s.onload = () => { res(window.__GFX); window.__GFX = null; }; s.onerror = () => rej(new Error(_t('assets/gfx.js 를 읽지 못했습니다'))); document.head.appendChild(s); }));
+async function loadPic(k) {
+  if (IMG[k]) return; const sky = k.startsWith('sky'), im = new Image(); let src = `assets/img/${PHONE && !sky ? 'small/' : ''}${k}.webp`; if (DISK) src = (await readBundle())[k];
+  im.src = src; try { await im.decode(); } catch (e) { im.src = (await readBundle())[k]; await im.decode(); }
+  const t = new THREE.Texture(im); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.colorSpace = k.endsWith('_nor') || sky ? THREE.NoColorSpace : THREE.SRGBColorSpace;
+  if (sky) { t.wrapT = THREE.ClampToEdgeWrapping; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; }
+  t.needsUpdate = true; IMG[k] = t;
 }
+const loadImages = (time) => Promise.all([...PICS, SKY[time].key].map(loadPic)); // the other sky is fetched when it is asked for
 
 // ---------------------------------------------------------------- full-screen helper
 const fsTri = (() => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3)); return g; })();

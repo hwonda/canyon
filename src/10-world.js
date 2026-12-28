@@ -348,7 +348,9 @@ function cardTex(kind) {
 function scatter({ geo, cell, n, kind, tex, size }) {
   const g = new THREE.InstancedBufferGeometry(); g.index = geo.index; for (const k in geo.attributes) g.setAttribute(k, geo.attributes[k]);
   const id = new Float32Array(n * n * 2); let c = 0; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { id[c++] = i - n / 2; id[c++] = j - n / 2; }
-  g.setAttribute('aId', new THREE.InstancedBufferAttribute(id, 2)); g.instanceCount = n * n;
+  // the ids are kept in square blocks, so whole blocks behind the camera or out of reach can be left out
+  const B = 10, blocks = []; for (let j = 0; j < n; j += B) for (let i = 0; i < n; i += B) { const a = []; for (let v = j; v < Math.min(n, j + B); v++) for (let u = i; u < Math.min(n, i + B); u++) a.push(u - n / 2, v - n / 2); blocks.push({ a: new Float32Array(a), x0: i - n / 2, z0: j - n / 2, x1: Math.min(n, i + B) - n / 2, z1: Math.min(n, j + B) - n / 2 }); }
+  const ids = new THREE.InstancedBufferAttribute(id, 2); ids.setUsage(THREE.DynamicDrawUsage); g.setAttribute('aId', ids); g.instanceCount = n * n;
   const m = new THREE.ShaderMaterial({ side: kind === 'rock' ? THREE.FrontSide : THREE.DoubleSide, alphaToCoverage: kind !== 'rock',
     uniforms: { ...ATMO, ...WU, ...ROCKU, tCard: { value: tex || null }, uCell: { value: cell }, uEye: { value: V3() }, uFwd: { value: new THREE.Vector2() }, uR: { value: cell * n / 2 } },
     vertexShader: `precision highp float; attribute vec2 aId; ${kind === 'rock' ? '' : 'attribute float aKind;'} uniform float uCell, uR; uniform vec3 uEye; uniform vec2 uFwd; varying vec3 vW, vN, vTint; varying vec2 vUv; varying float vVis, vAo, vK; ${GLSL_NOISE} ${GLSL_MAP}
@@ -373,7 +375,7 @@ function scatter({ geo, cell, n, kind, tex, size }) {
         vec3 N = normalize(vN); vec3 alb = (vK > 0.5 ? t.rgb*0.4 : vTint*(0.18 + 1.5*t.r*t.r)); float back = pow(max(dot(normalize(vW - cameraPosition), uSunDir), 0.0), 3.0);
         vec3 c = lit(alb, N, vVis, vAo, vW) + alb*uSunCol*vVis*(0.10 + 0.6*back) + alb*(uAmb*0.5 + uBounce*0.5); gl_FragColor = vec4(applyFog(c, vW), clamp(a, 0.0, 1.0)); `}
       }` });
-  const mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; scene.add(mesh); SCAT.push({ mesh, m }); return mesh;
+  const mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; scene.add(mesh); SCAT.push({ mesh, m, g, ids, blocks, cell, R: cell * n / 2 }); return mesh;
 }
 function buildScatter() {
   const card = (w, h, x, y, z, ry, rx = 0, up = 0.75, uv = null) => { const g = new THREE.PlaneGeometry(w, h); g.rotateX(rx); g.rotateY(ry); const n = g.attributes.normal; g.translate(x, y, z); const p = g.attributes.position; for (let i = 0; i < 4; i++) { const v = V3(p.getX(i), (p.getY(i) - y) * 0.6, p.getZ(i)).normalize(); v.y += up; v.normalize(); n.setXYZ(i, v.x, v.y, v.z); } g.setAttribute('aKind', new THREE.Float32BufferAttribute([0, 0, 0, 0], 1)); return g; };
@@ -390,4 +392,9 @@ function buildScatter() {
   scatter({ geo: rock, cell: 13, n: 84, kind: 'rock' });
 }
 const _sf = V3();
-function updateScatter(cam) { cam.getWorldDirection(_sf); const l = Math.hypot(_sf.x, _sf.z) || 1; for (const s of SCAT) { s.m.uniforms.uEye.value.copy(cam.position); s.m.uniforms.uFwd.value.set(_sf.x / l, _sf.z / l); if (Math.abs(_sf.y) > 0.75) s.m.uniforms.uFwd.value.set(0, 0); } }
+function updateScatter(cam) { cam.getWorldDirection(_sf); const l = Math.hypot(_sf.x, _sf.z) || 1; for (const s of SCAT) { s.m.uniforms.uEye.value.copy(cam.position); s.m.uniforms.uFwd.value.set(_sf.x / l, _sf.z / l); if (Math.abs(_sf.y) > 0.75) s.m.uniforms.uFwd.value.set(0, 0); cullScatter(s, cam); } }
+function cullScatter(s, cam) { // uses the view frustum that updateTerrain has just set
+  const R = s.R * QUAL.far, c = s.cell, ex = cam.position.x, ez = cam.position.z, ox = Math.floor(ex / c), oz = Math.floor(ez / c), A = s.ids.array; let k = 0; s.m.uniforms.uR.value = R;
+  for (const b of s.blocks) { const x0 = (ox + b.x0) * c, z0 = (oz + b.z0) * c, x1 = (ox + b.x1) * c, z1 = (oz + b.z1) * c, dx = Math.max(x0 - ex, 0, ex - x1), dz = Math.max(z0 - ez, 0, ez - z1); if (dx * dx + dz * dz > R * R) continue; _bx.min.set(x0 - 14, -10, z0 - 14); _bx.max.set(x1 + 14, 1000, z1 + 14); if (!_fr.intersectsBox(_bx)) continue; A.set(b.a, k); k += b.a.length; }
+  s.g.instanceCount = k / 2; s.mesh.visible = k > 0; s.ids.clearUpdateRanges(); s.ids.addUpdateRange(0, k); s.ids.needsUpdate = true;
+}
