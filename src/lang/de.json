@@ -257,5 +257,8 @@
  "닉네임에 쓸 수 없는 글자가 있습니다.": "Der Name enthält unzulässige Zeichen.",
  "등록하지 못했습니다. 다시 눌러 주십시오.": "Das hat nicht geklappt. Versuch es noch einmal.",
  "비행 중에 난이도를 바꾼 판은 순위에 올릴 수 없습니다.": "Flüge mit geänderter Schwierigkeit zählen nicht für die Rangliste.",
- "기수 올리기, 내리기": "Nase hoch, runter"
+ "기수 올리기, 내리기": "Nase hoch, runter",
+ "경로 이탈": "Vom Kurs abgekommen",
+ "화살표를 따라 돌아가십시오": "Folge dem Pfeil zurück",
+ "경로로 되돌렸습니다": "Zurück auf Kurs gesetzt"
 }

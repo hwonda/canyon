@@ -19,6 +19,7 @@ function drawRadar(x, y, R) {
   for (const e of E) if (!e.dead && e.d < 5200) { const [a, b, o] = pt(e.pos); if (o && !e.air && e.type !== 'bunker') continue; hx.fillStyle = e.type === 'ace' || e.type === 'bunker' ? '#ff2f1c' : COL.r; hx.globalAlpha = o ? 0.6 : 1; hx.beginPath(); if (e.air) { hx.moveTo(a, b - 5 * HS); hx.lineTo(a + 4 * HS, b + 4 * HS); hx.lineTo(a - 4 * HS, b + 4 * HS); } else hx.rect(a - 2.7 * HS, b - 2.7 * HS, 5.4 * HS, 5.4 * HS); hx.fill(); hx.globalAlpha = 1; }
   for (const m of MS) if (!m.friendly && !m.lost) { const [a, b] = pt(m.pos); hx.fillStyle = Math.sin(GAME.time * 25) > 0 ? '#fff' : COL.r; hx.beginPath(); hx.arc(a, b, 3.4 * HS, 0, 7); hx.fill(); }
   if (GAME.mode === 'race' && GATES[GAME.gate]) { const [a, b] = pt(GATES[GAME.gate].p); arc(a, b, 4 * HS, 0, 7, COL.a, 2); }
+  if (RET.out) { const [a, b] = pt(RET.p); ln([[x, y], [a, b]], COL.a, 1.6, 0.8); arc(a, b, 4.5 * HS, 0, 7, COL.a, 2.4); }
   hx.fillStyle = COL.w; hx.beginPath(); hx.moveTo(x, y - 8 * HS); hx.lineTo(x + 5.5 * HS, y + 6 * HS); hx.lineTo(x, y + 3 * HS); hx.lineTo(x - 5.5 * HS, y + 6 * HS); hx.fill(); arc(x, y, R, 0, 7, COL.w, 1.3, 0.75);
 }
 // the whole canyon, north up, filling the page: only drawn while the map is open, and the game stands still behind it
@@ -79,7 +80,8 @@ function drawHud(dt) {
   const fz = tc ? 14 : 16.5; let fy = up ? HH * 0.7 : tc ? mt + 86 * S : cy + 92 * S; for (const f of [...GAME.feed].reverse().slice(tc ? -3 : -5)) { f.t += dt; const a = clamp(f.t * 8) * clamp((3.6 - f.t) * 1.6); if (a > 0) { txt((f.pts ? ltr(`+${f.pts}`) + '  ' : '') + f.txt, (tc ? HW - mr : cx + 120 * S) + (1 - clamp(f.t * 6)) * 24 * S, fy, fz, f.col, tc ? 'right' : 'left', a); fy += fz * 1.4 * S; } } GAME.feed = GAME.feed.filter((f) => f.t < 3.7);
   // warnings
   const bl = Math.sin(GAME.time * 14) > -0.2; if (GAME.threat) { if (bl) txt('미사일 접근', cx, yw, 26, COL.r, 'center'); txt(_t(tc ? '{0} m   플레어' : '{0} m   X 플레어', Math.round(GAME.threat)), cx, yw + 22 * S, 15, COL.w, 'center'); for (const q of MS) if (!q.friendly && !q.lost) { const s = scr(q.pos); let dx = s.x - cx, dy = s.y - cy; if (s.b) { dx = -dx; dy = -dy; } const a = Math.atan2(dy, dx), d = q.pos.distanceTo(P.pos), r = 120 * S; arc(cx, cy, r, a - 0.16, a + 0.16, COL.r, 3 + 4 * clamp(1 - d / 2500)); if (!s.b) { ln([[s.x - 8 * S, s.y], [s.x, s.y - 8 * S], [s.x + 8 * S, s.y], [s.x, s.y + 8 * S], [s.x - 8 * S, s.y]], COL.r, 2); } } }
-  else if (GAME.pull > 0 && bl) txt('상승', cx, yw, 30, COL.r, 'center'); else if (P.out && bl) txt('작전 구역 이탈', cx, yw, 26, COL.r, 'center'); else if (GAME.expo > 0.02) { txt('레이더 노출', cx, yw, 22, COL.a, 'center'); bar(cx - 80 * S, yw + 9 * S, 160 * S, 5 * S, GAME.expo, COL.r); }
+  else if (GAME.pull > 0 && bl) txt('상승', cx, yw, 30, COL.r, 'center'); else if (GAME.expo > 0.02 && !RET.out) { txt('레이더 노출', cx, yw, 22, COL.a, 'center'); bar(cx - 80 * S, yw + 9 * S, 160 * S, 5 * S, GAME.expo, COL.r); }
+  RET.draw(cx, cy, yw + (GAME.threat ? 58 : GAME.pull > 0 ? 34 : 0) * S, S, tc);
   if (P.dead) { txt(P.why === 'rock' ? '지형 충돌' : '격추당함', cx, HH * 0.4, 44, COL.r, 'center', clamp(P.dead * 2)); txt('곧 다시 출격합니다', cx, HH * 0.4 + 32 * S, 17, COL.w, 'center', clamp(P.dead * 2 - 1)); }
   if (P.guide && !P.dead && !(GAME.count > 0)) txt(tc ? '조이스틱을 밀면 직접 조종합니다' : '마우스나 A D 키를 움직이면 직접 조종합니다', cx, up ? HH - 66 * S : HH * (tc ? 0.95 : 0.68), tc ? 15 : 18, COL.a, 'center');
 }

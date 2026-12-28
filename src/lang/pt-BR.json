@@ -257,5 +257,8 @@
  "닉네임에 쓸 수 없는 글자가 있습니다.": "O apelido tem caracteres não permitidos.",
  "등록하지 못했습니다. 다시 눌러 주십시오.": "Não foi possível enviar. Tente de novo.",
  "비행 중에 난이도를 바꾼 판은 순위에 올릴 수 없습니다.": "Voos com mudança de dificuldade não entram no ranking.",
- "기수 올리기, 내리기": "Nariz para cima, para baixo"
+ "기수 올리기, 내리기": "Nariz para cima, para baixo",
+ "경로 이탈": "Fora da rota",
+ "화살표를 따라 돌아가십시오": "Siga a seta para voltar",
+ "경로로 되돌렸습니다": "De volta à rota"
 }
