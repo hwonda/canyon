@@ -11,7 +11,7 @@ const MENU = (() => {
   M.place = () => { const b = btn(M.sel); if (!b.offsetWidth) return; const x = M.list() ? b.offsetLeft + b.offsetWidth - cur.offsetWidth - 10 : b.offsetLeft + (b.offsetWidth - cur.offsetWidth) / 2, y = M.list() ? b.offsetTop + (b.offsetHeight - cur.offsetHeight) / 2 : b.offsetTop - cur.offsetHeight - (innerHeight > 480 ? 12 : 4); cur.style.transform = `translate(${x}px, ${y}px)`; };
   M.pick = (m, quiet) => {
     const changed = m !== M.sel; M.sel = m; root.dataset.sel = m; for (const k of ids) { const b = btn(k), on = k === m; b.setAttribute('aria-current', on); b.tabIndex = on ? 0 : -1; }
-    $('brief').textContent = INFO[m].text; $('go-t').textContent = INFO[m].go; M.place(); if (quiet) return; btn(m).focus({ preventScroll: true });
+    $('brief').textContent = _t(INFO[m].text); $('go-t').textContent = _t(INFO[m].go); M.place(); if (quiet) return; btn(m).focus({ preventScroll: true });
     if (changed) { CAM.shot = null; M.i = 0; POST.fade = Math.max(POST.fade, 0.45); wake().then(() => { SND.beep(INFO[m].note, 0.06, 0.05, 'triangle'); SND.beep(INFO[m].note * 1.5, 0.09, 0.04, 'triangle', 0.05); }).catch(() => {}); }
   };
   M.move = (d) => M.pick(ids[(ids.indexOf(M.sel) + d + ids.length) % ids.length]);
@@ -20,7 +20,7 @@ const MENU = (() => {
   M.tap = (m) => { if (M.busy) return; if (m === M.sel) M.start(); else M.pick(m); };
   M.shot = () => { const s = INFO[M.sel].shots; M.i = ((M.i ?? -1) + 1) % s.length; return s[M.i]; };
   M.key = (e) => { // true when the title screen used the key
-    if (root.hidden || UI.open || e.ctrlKey || e.altKey || e.metaKey) return false; if (M.busy) { e.preventDefault(); return true; }
+    if (root.hidden || UI.open || e.target.tagName === 'SELECT' || e.ctrlKey || e.altKey || e.metaKey) return false; if (M.busy) { e.preventDefault(); return true; }
     const dx = { ArrowRight: 1, KeyD: 1, ArrowLeft: -1, KeyA: -1 }[e.code] || 0, dy = { ArrowDown: 1, KeyS: 1, ArrowUp: -1, KeyW: -1 }[e.code] || 0;
     if (dx || dy) { e.preventDefault(); const l = M.list(), a = l ? dy : dx, b = l ? dx : -dy; if (a) M.move(a); else M.level(b); return true; }
     if (['Enter', 'NumpadEnter', 'Space'].includes(e.code) && (document.activeElement === document.body || !document.activeElement)) { e.preventDefault(); M.start(); return true; } return false;

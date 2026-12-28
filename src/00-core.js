@@ -14,7 +14,7 @@ const seeded = (s) => () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646;
 const nextFrame = () => new Promise((r) => { const c = new MessageChannel(); c.port1.onmessage = () => r(); c.port2.postMessage(0); });
 const QS = new URLSearchParams(location.search);
 const PHONE = matchMedia('(pointer: coarse)').matches || QS.has('touch'); // smaller terrain map and render presets
-const loadMsg = (t, p) => { if (!$('load-msg')) return; $('load-msg').textContent = t; $('load-fill').style.transform = `scaleX(${p})`; };
+const loadMsg = (t, p) => { if (!$('load-msg')) return; $('load-msg').textContent = _t(t); $('load-fill').style.transform = `scaleX(${p})`; };
 
 // ---------------------------------------------------------------- saved options and records
 const store = (() => {
@@ -93,7 +93,7 @@ vec3 lit(vec3 alb, vec3 n, float vis, float ao, vec3 wp){
 // ---------------------------------------------------------------- images: base64 bundle, so the page also runs from file://
 const IMG = {};
 async function loadImages() {
-  if (!window.__GFX) await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'assets/gfx.js'; s.onload = res; s.onerror = () => rej(new Error('assets/gfx.js 를 읽지 못했습니다')); document.head.appendChild(s); });
+  if (!window.__GFX) await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'assets/gfx.js'; s.onload = res; s.onerror = () => rej(new Error(_t('assets/gfx.js 를 읽지 못했습니다'))); document.head.appendChild(s); });
   await Promise.all(Object.entries(window.__GFX).map(async ([k, src]) => {
     const im = new Image(); im.src = src; await im.decode();
     const t = new THREE.Texture(im); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.colorSpace = k.endsWith('_nor') || k.startsWith('sky') ? THREE.NoColorSpace : THREE.SRGBColorSpace;
