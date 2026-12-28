@@ -22,7 +22,7 @@ function deadCam(dt) { P.dead += dt; const a = P.dead * 0.25 + 1; C1.set(P.pos.x
 const SHOTS = ['flyby', 'wing', 'front', 'low', 'flyby', 'chase', 'over'];
 function cinemaCam(dt, tgt = P) {
   CAM.shotT -= dt; const s = CAM.shot;
-  if (!s || CAM.shotT <= 0 || (s.k === 'flyby' && s.p.distanceTo(tgt.pos) > 520 && s.t > 2.4)) { CAM.si = ((CAM.si ?? -1) + 1) % SHOTS.length; const k = SHOTS[CAM.si]; CAM.shot = { k, t: 0, p: V3(), o: rnd() < 0.5 ? 1 : -1 }; CAM.shotT = k === 'flyby' ? 9 : 6.5;
+  if (!s || CAM.shotT <= 0 || (s.k === 'flyby' && s.p.distanceTo(tgt.pos) > 520 && s.t > 2.4)) { CAM.si = ((CAM.si ?? -1) + 1) % SHOTS.length; const k = GAME.mode === 'menu' ? MENU.shot() : SHOTS[CAM.si]; CAM.shot = { k, t: 0, p: V3(), o: rnd() < 0.5 ? 1 : -1 }; CAM.shotT = k === 'flyby' ? 9 : 6.5;
     if (k === 'flyby') { const q = pathAt(GAME.s + 640), sd = CAM.shot.o, L = Math.min(26, q.w * 0.5); const x = q.x - Math.sin(q.h) * sd * L, z = q.z + Math.cos(q.h) * sd * L; CAM.shot.p.set(x, Math.max(groundH(x, z) + 5, tgt.pos.y - 28), z); } }
   const c = CAM.shot; c.t += dt; const f = P.fwd; let fov = 45;
   if (c.k === 'flyby') { camera.position.copy(c.p); C1.copy(tgt.pos); const d = C1.distanceTo(c.p); fov = clamp(1700 / Math.max(d, 10), 16, 62); }

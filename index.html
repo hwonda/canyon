@@ -24,10 +24,11 @@ h1 { font-weight: 800; font-size: clamp(56px, 8.4vw, 132px); line-height: 1; let
 .load-in { width: min(560px, 100%); } #load-msg { margin: 18px 0 12px; color: var(--dim); } .track { height: 3px; background: var(--line); } .track i { display: block; height: 100%; background: var(--amber); transform: scaleX(0); transform-origin: 0 0; transition: transform .35s; }
 .screen { position: fixed; inset: 0; padding: clamp(24px, 5vw, 76px); display: flex; flex-direction: column; justify-content: flex-end; overflow: auto; background: linear-gradient(78deg, rgba(22,10,5,.82) 0%, rgba(22,10,5,.5) 34%, rgba(22,10,5,0) 62%); }
 #title { justify-content: space-between; gap: 28px; } #title header p { margin-top: 18px; max-width: 26em; font-size: clamp(15px, 1.25vw, 19px); color: var(--dim); }
-#modes { display: flex; flex-direction: column; width: min(520px, 100%); }
+#modes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; width: min(960px, 100%); }
 #level { width: min(520px, 100%); margin-top: auto; } .lv { display: flex; align-items: center; gap: 20px; } .lv > span { color: var(--dim); } .lv .seg { flex: 1; flex-wrap: nowrap; gap: 8px; } .lv .seg button { flex: 1; min-height: 44px; padding: 0 6px; text-align: center; font-weight: 700; color: var(--paper); background: rgba(22,10,5,.5); border: 1px solid var(--line); border-radius: 3px; } .lv .seg button[aria-pressed=true] { background: var(--amber); border-color: var(--amber); color: var(--ink); } #level-note { margin-top: 8px; font-size: 14.5px; color: var(--dim); }
-#modes button { display: grid; grid-template-columns: 1fr auto; column-gap: 18px; padding: 13px 0; border-top: 1px solid var(--line); transition: padding .18s, color .18s; } #modes b { font-size: clamp(21px, 1.9vw, 27px); font-weight: 720; letter-spacing: -.03em; line-height: 1.3; } #modes span { grid-column: 1; font-size: 14.5px; color: var(--dim); } #modes em { grid-row: 1 / 3; grid-column: 2; align-self: center; font: 600 15px 'Saira Semi Condensed', 'Pretendard Variable', sans-serif; color: var(--amber); }
-#modes button:focus-visible { padding-left: 16px; color: var(--amber); } @media (hover: hover) { #modes button:hover { padding-left: 16px; color: var(--amber); } }
+#modes button { display: flex; flex-direction: column; min-width: 0; padding: 12px 14px; background: rgba(22,10,5,.74); border: 1px solid var(--line); border-radius: 3px; transition: background .18s, border-color .18s; } #modes b { font-size: 19px; font-weight: 720; letter-spacing: -.03em; line-height: 1.3; }
+#modes .what { margin-top: 2px; font-size: 14px; line-height: 1.45; color: var(--dim); }
+#modes em { margin-top: auto; padding-top: 6px; font: 600 14px/1.4 'Saira Semi Condensed', 'Pretendard Variable', sans-serif; color: var(--amber); } #modes em:empty { display: none; }
 #title footer { display: flex; gap: 26px; } .text { padding: 7px 0; color: var(--dim); font-size: 16px; } .text:hover { color: var(--amber); }
 .dim { background: linear-gradient(78deg, rgba(22,10,5,.9), rgba(22,10,5,.55)); } .col { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; } .col p { color: var(--dim); margin-bottom: 14px; }
 .big { background: var(--amber); color: var(--ink); font-weight: 700; font-size: 18px; padding: 12px 26px; border-radius: 3px; margin: 8px 0; } .big:hover { background: #ffd88f; }
@@ -39,8 +40,8 @@ h1 { font-weight: 800; font-size: clamp(56px, 8.4vw, 132px); line-height: 1; let
 input[type=range] { width: 210px; accent-color: var(--amber); } input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--amber); }
 
 @media (max-width: 560px) { .r-body { flex-direction: column; align-items: flex-start; } input[type=range] { width: 150px; } }
-@media (max-height: 880px) { #title { gap: 18px; padding-block: 36px; } #title h1 { font-size: min(76px, 17vw); } #title header p { margin-top: 12px; } #modes button { padding: 10px 0; } }
-@media (max-height: 700px) { h1, #title h1 { font-size: 56px; } #title { padding-block: 22px; gap: 14px; } #modes button { padding: 8px 0; } }
+@media (max-height: 880px) { #title { gap: 18px; padding-block: 36px; } #title h1 { font-size: min(76px, 17vw); } #title header p { margin-top: 12px; } }
+@media (max-height: 700px) { h1, #title h1 { font-size: 56px; } #title { padding-block: 22px; gap: 14px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 /* keyboard map */
 .panel.wide { width: min(1180px, 100%); } .panel.wide h2:focus { outline: none; }
@@ -70,7 +71,41 @@ kbd { background: var(--k); color: var(--ink); border-radius: 3px; padding: 2px 
 .demo { position: relative; background: #2b1812; border-radius: 10px; } .paused .dpad, .paused .tb { visibility: hidden; } .demo .dpad, .demo .tb { visibility: visible; } .touch .panel { background: #1e0f09; } .for-touch { display: none; } .touch .for-touch { display: block; } .touch .for-keys { display: none; } .for-touch .kgroups dt { min-width: 74px; }
 @supports (padding: env(safe-area-inset-top)) { .screen { padding: max(clamp(20px, 5vw, 76px), env(safe-area-inset-top)) max(clamp(20px, 5vw, 76px), env(safe-area-inset-right)) max(clamp(18px, 5vw, 76px), env(safe-area-inset-bottom)) max(clamp(20px, 5vw, 76px), env(safe-area-inset-left)); } .panel { padding-right: max(clamp(22px, 3.4vw, 48px), env(safe-area-inset-right)); } }
 @media (max-width: 560px) and (orientation: portrait) { .screen { background: linear-gradient(180deg, rgba(22,10,5,.66) 0%, rgba(22,10,5,.12) 38%, rgba(22,10,5,.86) 100%); } }
-@media (max-height: 480px) { #title { background: linear-gradient(90deg, rgba(22,10,5,.84), rgba(22,10,5,.6) 75%, rgba(22,10,5,.35)); gap: 10px; padding-block: 16px; } #title h1 { font-size: 40px; } #title header p { margin-top: 6px; font-size: 14px; } #level { width: min(720px, 100%); display: flex; align-items: center; gap: 18px; } .lv { gap: 14px; flex: none; } .lv .seg button { min-height: 38px; padding: 0 14px; } #level-note { margin: 0; font-size: 13px; } #modes { display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; width: min(720px, 100%); } #modes b { font-size: 19px; } #modes span { font-size: 13px; } .col p { margin-bottom: 4px; } #result h2, #pause h2 { font-size: 28px; } #r-rank { font-size: 110px; } #r-rows { font-size: 14.5px; gap: 1px 22px; } #r-rows dd { font-size: 16px; } .r-body { margin: 2px 0 6px; } .big { padding: 9px 22px; margin: 4px 0; } #pause .text, #result .text { padding: 5px 0; } }
+@media (max-height: 480px) { #title { background: linear-gradient(90deg, rgba(22,10,5,.84), rgba(22,10,5,.6) 75%, rgba(22,10,5,.35)); gap: 10px; padding-block: 16px; } #title h1 { font-size: 40px; } #title header p { margin-top: 6px; font-size: 14px; } #level { width: min(720px, 100%); display: flex; align-items: center; gap: 18px; } .lv { gap: 14px; flex: none; } .lv .seg button { min-height: 38px; padding: 0 14px; } #level-note { margin: 0; font-size: 13px; }  .col p { margin-bottom: 4px; } #result h2, #pause h2 { font-size: 28px; } #r-rank { font-size: 110px; } #r-rows { font-size: 14.5px; gap: 1px 22px; } #r-rows dd { font-size: 16px; } .r-body { margin: 2px 0 6px; } .big { padding: 9px 22px; margin: 4px 0; } #pause .text, #result .text { padding: 5px 0; } }
+
+/* title menu: each mode has one colour; the selected card is filled with it and the fighter moves above it */
+#title { --m: #ff6a50; } #title[data-sel=race] { --m: #6fd0ff; } #title[data-sel=survive] { --m: #c9abff; } #title[data-sel=free] { --m: #a8e0a4; }
+#title::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(0deg, color-mix(in srgb, var(--m) 38%, transparent), transparent 46%); }
+#title #brief { min-height: 3.1em; text-wrap: balance; } #modes { position: relative; margin-top: 58px; }
+#modes button { position: relative; overflow: hidden; outline: none; transition: transform .2s cubic-bezier(.2,.9,.3,1), background-color .16s, color .16s; }
+@media (hover: hover) { #modes button:not([aria-current=true]):hover { background-color: rgba(58,28,15,.9); border-color: var(--dim); } }
+#modes button[aria-current=true] { background-color: var(--m); border-color: var(--m); color: var(--ink); transform: translateY(-6px); } #modes [aria-current=true] .what, #modes [aria-current=true] em { color: var(--ink); }
+#modes button > * { position: relative; z-index: 1; } #modes [aria-current=true]::before { content: ''; position: absolute; inset: 0; opacity: .2; }
+#modes [data-mode=strike]::before { background: repeating-linear-gradient(-45deg, var(--ink) 0 9px, transparent 9px 18px) 0 100% / 100% 8px no-repeat; opacity: .75 !important; }
+#modes [data-mode=race]::before { background: repeating-linear-gradient(115deg, transparent 0 34px, #fff 34px 44px, transparent 44px 60px); background-size: 200% 100%; right: -140px; opacity: .3 !important; animation: rush .7s linear infinite; }
+#modes [data-mode=survive]::before { background: repeating-radial-gradient(circle at 88% 60%, transparent 0 13px, var(--ink) 13px 14.5px); opacity: .3 !important; -webkit-mask: linear-gradient(90deg, transparent 52%, #000 72%); mask: linear-gradient(90deg, transparent 52%, #000 72%); }
+#modes [data-mode=free]::before { background: linear-gradient(0deg, transparent 20%, #fff); opacity: .45 !important; }
+@keyframes rush { to { transform: translateX(-66.2px); } }
+#cursor { position: absolute; left: 0; top: 0; width: 148px; pointer-events: none; color: var(--m); transition: transform .26s cubic-bezier(.2,.9,.3,1); filter: drop-shadow(0 1px 5px rgba(16,8,4,.75)); } #cursor svg { display: block; width: 100%; overflow: visible; fill: currentColor; }
+#cursor .ln { fill: none; stroke: currentColor; stroke-width: 3; } #cursor .thin { stroke-width: 2; opacity: .7; } #cursor .wing { fill: var(--ink); opacity: .55; } #cursor .sc { display: none; }
+[data-sel=strike] .s-strike, [data-sel=race] .s-race, [data-sel=survive] .s-survive, [data-sel=free] .s-free { display: inline !important; }
+#cursor .bomb { animation: drop 1.5s ease-in infinite; } @keyframes drop { 0%, 25% { transform: none; opacity: 1; } 75%, 100% { transform: translate(12px, 20px); opacity: 0; } }
+#cursor .dash { stroke-dasharray: 12 8; animation: dash .35s linear infinite; } @keyframes dash { to { stroke-dashoffset: 20; } }
+#cursor .lock { transform-origin: 66px 29px; animation: lock 1s steps(2, jump-none) infinite alternate; } @keyframes lock { from { transform: scale(1.1); } }
+#cursor .jet { transform-origin: 66px 29px; } [data-sel=free] .jet { animation: glide 3.2s ease-in-out infinite alternate; } @keyframes glide { from { transform: translateY(2px) rotate(-2deg); } to { transform: translateY(-4px) rotate(-9deg); } }
+.launch #cursor svg { transform: translateX(70vw); transition: transform .38s cubic-bezier(.7,0,1,.6); } .launch [aria-current=true] { filter: brightness(1.35); }
+#title footer { align-items: center; flex-wrap: wrap; gap: 8px 24px; } #title #go { margin: 0; min-width: 132px; text-align: center; background: var(--m); } #title #go:hover { filter: brightness(1.12); } #title footer p { font-size: 14px; color: var(--dim); } #title footer kbd { --k: rgba(246,241,231,.82); margin-right: 3px; } .h-row, .h-list { margin-right: 12px; } .h-list { display: none; } #title footer kbd:nth-of-type(3) { margin-left: 12px; }
+@media (max-width: 999px) and (min-height: 481px), (max-width: 639px) { /* stacked: the fighter sits inside the selected row */
+  #modes { grid-template-columns: 1fr; gap: 6px; width: min(520px, 100%); margin-top: 0; } #modes button { display: grid; grid-template-columns: auto 1fr; column-gap: 10px; align-items: baseline; padding: 8px 12px; } #modes b { font-size: 18px; } #modes .what { grid-column: 1 / 3; grid-row: 2; margin: 0; } #modes em { margin: 0; padding: 0; }
+  #modes button[aria-current=true] { transform: none; } #cursor { width: 84px; color: var(--ink); filter: none; z-index: 2; } #cursor .wing { fill: var(--m); } .h-row { display: none; } .h-list { display: inline; }
+}
+@media (max-height: 480px) { #title #brief { min-height: 0; } #modes { gap: 8px; margin-top: 30px; } #modes button { padding: 7px 12px; } #modes b { font-size: 17px; } #modes .what { font-size: 13px; margin: 0; } #modes em { padding-top: 2px; font-size: 13px; } #cursor { width: 84px; } #modes [data-mode=strike]::before { background-size: 100% 5px; } #title #go { padding: 7px 20px; font-size: 16px; } #modes button[aria-current=true] { transform: translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) { #title * , #title *::before { animation: none !important; } }
+/* phones: no key hints; the selected card asks for a second tap in place of its description */
+#modes .more { display: none; font-size: 14px; line-height: 1.45; font-weight: 700; grid-column: 1 / 3; grid-row: 2; animation: ask 1.1s ease-in-out infinite alternate; } @keyframes ask { to { opacity: .6; } }
+.touch #modes [aria-current=true] .more { display: block; } .touch #modes [aria-current=true] .what { display: none; }
+@media (pointer: coarse), (max-width: 639px), (max-height: 480px) { #title footer .for-keys { display: none; } #modes [aria-current=true] .more { display: block; } #modes [aria-current=true] .what { display: none; } }
+@media (max-height: 480px) { #modes .more { font-size: 13px; } }
 </style>
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
 </head>
@@ -80,15 +115,16 @@ kbd { background: var(--k); color: var(--ink); border-radius: 3px; padding: 2px 
 <div id="load"><div class="load-in"><h1>붉은 협곡</h1><p id="load-msg">불러오는 중</p><div class="track"><i id="load-fill"></i></div></div></div>
 
 <main id="title" class="screen" hidden>
-  <header><h1>붉은 협곡</h1><p>능선 위에는 미사일이 기다립니다. 협곡 바닥으로 숨어 60 km를 날아가 요새를 무너뜨리십시오.</p></header>
+  <header><h1>붉은 협곡</h1><p id="brief"></p></header>
   <div id="level"><div class="lv"><span>난이도</span><div class="seg" data-opt="diff" role="group" aria-label="난이도"><button data-v="easy">쉬움</button><button data-v="normal">보통</button><button data-v="hard">어려움</button></div></div><p id="level-note"></p></div>
   <nav id="modes" aria-label="게임 모드">
-    <button data-mode="strike"><b>붉은 요새 작전</b><span>7개 구역, 지상 표적과 공중전, 보스 결전</span><em data-best="strike"></em></button>
-    <button data-mode="race"><b>협곡 레이스</b><span>관문을 통과하며 내 최고 기록과 경주</span><em data-best="race"></em></button>
-    <button data-mode="survive"><b>분지 공중전</b><span>끝없이 몰려오는 적기를 버티기</span><em data-best="survive"></em></button>
-    <button data-mode="free"><b>자유 비행</b><span>적 없이 풍경과 저공 비행을 즐기기</span><em></em></button>
+    <button data-mode="strike"><b>붉은 요새 작전</b><span class="what">협곡 끝 벙커 파괴</span><span class="more">한 번 더 눌러 출격</span><em data-best="strike"></em></button>
+    <button data-mode="race"><b>협곡 레이스</b><span class="what">관문 통과 기록 경쟁</span><span class="more">한 번 더 눌러 출발</span><em data-best="race"></em></button>
+    <button data-mode="survive"><b>분지 공중전</b><span class="what">몰려오는 적기 격추</span><span class="more">한 번 더 눌러 교전</span><em data-best="survive"></em></button>
+    <button data-mode="free"><b>자유 비행</b><span class="what">적 없는 협곡 비행</span><span class="more">한 번 더 눌러 이륙</span><em></em></button>
+    <div id="cursor" aria-hidden="true"><svg viewBox="0 0 132 60"><g class="sc s-race"><path class="ln" d="M98 6l-9 12v24l9 12"/><path class="ln dash" d="M2 20h26M0 30h18M6 40h24"/></g><g class="sc s-free"><path class="ln thin" d="M0 44q14 0 26-12"/><path d="M58 56a7 7 0 0 1 3-13 10 10 0 0 1 19-1 7 7 0 0 1 12 14z" opacity=".5"/></g><g class="sc s-strike"><path class="bomb" d="M62 36h14q6 3 0 6H62l-5 3v-12z"/></g><g class="jet"><path d="M22 27l5 0L22 9h8l13 15 23-1q8-9 19-3l5 3 24 6q-14 5-34 5H42l-18 0-4-3z"/><path class="wing" d="M46 30h28l-16 7H42z"/></g><g class="sc s-race"><path class="ln" d="M98 6l9 12v24l-9 12"/></g><g class="sc s-survive"><path class="ln lock" d="M12 14V3h12M120 14V3h-12M12 44v11h12M120 44v11h-12"/></g></svg></div>
   </nav>
-  <footer><button class="text" data-open="settings">설정</button><button class="text" data-open="help">조작법</button></footer>
+  <footer><button class="big" id="go"><span id="go-t">출격</span></button><button class="text" data-open="settings">설정</button><button class="text" data-open="help">조작법</button><p class="for-keys"><span class="h-row"><kbd>←</kbd><kbd>→</kbd> 모드 <kbd>↑</kbd><kbd>↓</kbd> 난이도</span><span class="h-list"><kbd>↑</kbd><kbd>↓</kbd> 모드 <kbd>←</kbd><kbd>→</kbd> 난이도</span> <kbd>Enter</kbd> 시작</p></footer>
 </main>
 
 <section id="pause" class="screen dim" hidden>
@@ -2444,7 +2480,7 @@ function deadCam(dt) { P.dead += dt; const a = P.dead * 0.25 + 1; C1.set(P.pos.x
 const SHOTS = ['flyby', 'wing', 'front', 'low', 'flyby', 'chase', 'over'];
 function cinemaCam(dt, tgt = P) {
   CAM.shotT -= dt; const s = CAM.shot;
-  if (!s || CAM.shotT <= 0 || (s.k === 'flyby' && s.p.distanceTo(tgt.pos) > 520 && s.t > 2.4)) { CAM.si = ((CAM.si ?? -1) + 1) % SHOTS.length; const k = SHOTS[CAM.si]; CAM.shot = { k, t: 0, p: V3(), o: rnd() < 0.5 ? 1 : -1 }; CAM.shotT = k === 'flyby' ? 9 : 6.5;
+  if (!s || CAM.shotT <= 0 || (s.k === 'flyby' && s.p.distanceTo(tgt.pos) > 520 && s.t > 2.4)) { CAM.si = ((CAM.si ?? -1) + 1) % SHOTS.length; const k = GAME.mode === 'menu' ? MENU.shot() : SHOTS[CAM.si]; CAM.shot = { k, t: 0, p: V3(), o: rnd() < 0.5 ? 1 : -1 }; CAM.shotT = k === 'flyby' ? 9 : 6.5;
     if (k === 'flyby') { const q = pathAt(GAME.s + 640), sd = CAM.shot.o, L = Math.min(26, q.w * 0.5); const x = q.x - Math.sin(q.h) * sd * L, z = q.z + Math.cos(q.h) * sd * L; CAM.shot.p.set(x, Math.max(groundH(x, z) + 5, tgt.pos.y - 28), z); } }
   const c = CAM.shot; c.t += dt; const f = P.fwd; let fov = 45;
   if (c.k === 'flyby') { camera.position.copy(c.p); C1.copy(tgt.pos); const d = C1.distanceTo(c.p); fov = clamp(1700 / Math.max(d, 10), 16, 62); }
@@ -2550,7 +2586,7 @@ function stepMode(dt) {
   // ground proximity voice
   if (!P.dead && GAME.D.assist < 1) { T1.copy(P.pos).addScaledVector(P.vel, 1.3); if (T1.y < groundH(T1.x, T1.z) - 8 && P.fwd.y < 0.05) { GAME.pull = 0.4; SND.say('Pull up. Pull up', 5); } } GAME.pull = Math.max(0, (GAME.pull || 0) - dt);
 }
-function autopilot(h) { const n = nearestS(P.pos.x, P.pos.z, GAME.s, 1500); GAME.s = n.s; if (GAME.s > path.len - 2600 || n.d > 1500) { if (GAME.mode === 'menu') { resetPlayer(1200); CAM.shot = null; } } const a = pathAt(GAME.s + 300), t = GAME.time; P.aim.set(a.x - P.pos.x, Math.max(groundH(a.x, a.z), 5) + h + 18 * Math.sin(t * 0.35) - P.pos.y, a.z - P.pos.z).normalize(); IN.mouse = true; IN.pitch = IN.roll = IN.yaw = 0; IN.gun = IN.brake = false; IN.boost = GAME.mode === 'menu' && Math.sin(t * 0.22) > 0.55; }
+function autopilot(h) { const n = nearestS(P.pos.x, P.pos.z, GAME.s, 1500); GAME.s = n.s; if (GAME.s > path.len - 2600 || n.d > 1500) { if (GAME.mode === 'menu') { resetPlayer(1200); CAM.shot = null; } } const a = pathAt(GAME.s + 300), t = GAME.time; P.aim.set(a.x - P.pos.x, Math.max(groundH(a.x, a.z), 5) + h + 18 * Math.sin(t * 0.35) - P.pos.y, a.z - P.pos.z).normalize(); IN.mouse = true; IN.pitch = IN.roll = IN.yaw = 0; IN.gun = IN.brake = false; IN.boost = GAME.mode === 'menu' && (MENU.sel === 'race' || Math.sin(t * 0.22) > 0.55); }
 function finish(win) {
   if (GAME.over) return; const acc = GAME.shots ? GAME.hits / GAME.shots : 0, R = { win, mode: GAME.mode, t: GAME.t }; GAME.over = R; SND.lock(0); SND.gun(0); IN.gun = false;
   if (GAME.mode === 'strike') { const q = 50 * Math.min(1, GAME.kills / (GAME.total * 0.55)) + 20 * clamp(1 - GAME.dmgTaken / 260) + 15 * clamp(1 - GAME.deaths / 4) + 15 * clamp((560 - GAME.t) / 260); R.rank = !win ? 'F' : q >= 86 ? 'S' : q >= 72 ? 'A' : q >= 55 ? 'B' : 'C'; if (win) { const b = Math.round(Math.max(0, 600 - GAME.t) * GAME.D.mult) * 10; GAME.score += b; } R.rows = [['점수', GAME.score.toLocaleString()], ['임무 시간', fmtT(GAME.t)], ['격파', `${GAME.kills} / ${GAME.total}`], ['최고 연쇄', `${GAME.best}회`], ['기총 명중률', `${Math.round(acc * 100)}%`], ['추락', `${GAME.deaths}회`]]; R.val = GAME.score; R.best = win && GAME.score > (OPT.best.strike || 0); if (R.best) OPT.best.strike = GAME.score; }
@@ -2764,6 +2800,39 @@ const HELP = { draw: null };
   addEventListener('keydown', (e) => lit(e, true)); addEventListener('keyup', (e) => lit(e, false)); addEventListener('blur', () => box.querySelectorAll('.down').forEach((n) => n.classList.remove('down')));
 })();
 
+// ##### 78-menu.js
+// =============================================================== TITLE MENU: arrow keys or a tap move the selection, Enter or a second tap starts it
+const MENU = (() => {
+  const M = { sel: 'strike', busy: false }, ids = ['strike', 'race', 'survive', 'free'], root = $('title'), cur = $('cursor'), btn = (m) => root.querySelector(`[data-mode="${m}"]`);
+  const INFO = { // go: start button, note: pitch of the selection sound, shots: camera angles behind the menu
+    strike: { go: '출격', note: 330, shots: ['low', 'wing'], text: '능선 위에는 미사일이 기다립니다. 협곡 바닥으로 숨어 60 km를 날아가 요새를 무너뜨리십시오.' },
+    race: { go: '출발', note: 660, shots: ['chase', 'flyby'], text: '관문을 놓치면 2초가 더해집니다. 벽과 바닥에 붙어 날수록 애프터버너가 빨리 찹니다.' },
+    survive: { go: '교전', note: 440, shots: ['front', 'wing'], text: '한 번 추락하면 끝납니다. 공격을 막아낼 때마다 기체를 고치고 무장을 다시 채웁니다.' },
+    free: { go: '이륙', note: 550, shots: ['over', 'flyby'], text: '적도 미사일도 없습니다. 바위 아치와 철교 아래로 마음껏 날아 보십시오.' },
+  };
+  M.list = () => btn('strike').offsetTop !== btn('race').offsetTop; // narrow screens stack the modes
+  M.place = () => { const b = btn(M.sel); if (!b.offsetWidth) return; const x = M.list() ? b.offsetLeft + b.offsetWidth - cur.offsetWidth - 10 : b.offsetLeft + (b.offsetWidth - cur.offsetWidth) / 2, y = M.list() ? b.offsetTop + (b.offsetHeight - cur.offsetHeight) / 2 : b.offsetTop - cur.offsetHeight - (innerHeight > 480 ? 12 : 4); cur.style.transform = `translate(${x}px, ${y}px)`; };
+  M.pick = (m, quiet) => {
+    const changed = m !== M.sel; M.sel = m; root.dataset.sel = m; for (const k of ids) { const b = btn(k), on = k === m; b.setAttribute('aria-current', on); b.tabIndex = on ? 0 : -1; }
+    $('brief').textContent = INFO[m].text; $('go-t').textContent = INFO[m].go; M.place(); if (quiet) return; btn(m).focus({ preventScroll: true });
+    if (changed) { CAM.shot = null; M.i = 0; POST.fade = Math.max(POST.fade, 0.45); wake().then(() => { SND.beep(INFO[m].note, 0.06, 0.05, 'triangle'); SND.beep(INFO[m].note * 1.5, 0.09, 0.04, 'triangle', 0.05); }).catch(() => {}); }
+  };
+  M.move = (d) => M.pick(ids[(ids.indexOf(M.sel) + d + ids.length) % ids.length]);
+  M.level = (d) => { const L = ['easy', 'normal', 'hard'], v = L[clamp(L.indexOf(OPT.diff) + d, 0, 2)]; if (v !== OPT.diff) { setOpt('diff', v); if (SND.ready) SND.beep(500, 0.05, 0.04, 'triangle'); } };
+  M.start = () => { if (M.busy) return; M.busy = true; wake(); root.classList.add('launch'); setTimeout(() => { M.busy = false; root.classList.remove('launch'); begin(M.sel); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 380); };
+  M.tap = (m) => { if (M.busy) return; if (m === M.sel) M.start(); else M.pick(m); };
+  M.shot = () => { const s = INFO[M.sel].shots; M.i = ((M.i ?? -1) + 1) % s.length; return s[M.i]; };
+  M.key = (e) => { // true when the title screen used the key
+    if (root.hidden || UI.open || e.ctrlKey || e.altKey || e.metaKey) return false; if (M.busy) { e.preventDefault(); return true; }
+    const dx = { ArrowRight: 1, KeyD: 1, ArrowLeft: -1, KeyA: -1 }[e.code] || 0, dy = { ArrowDown: 1, KeyS: 1, ArrowUp: -1, KeyW: -1 }[e.code] || 0;
+    if (dx || dy) { e.preventDefault(); const l = M.list(), a = l ? dy : dx, b = l ? dx : -dy; if (a) M.move(a); else M.level(b); return true; }
+    if (['Enter', 'NumpadEnter', 'Space'].includes(e.code) && (document.activeElement === document.body || !document.activeElement)) { e.preventDefault(); M.start(); return true; } return false;
+  };
+  M.open = () => { M.pick(M.sel, true); btn(M.sel).focus({ preventScroll: true }); };
+  new ResizeObserver(() => { cur.style.transition = 'none'; M.place(); requestAnimationFrame(() => (cur.style.transition = '')); }).observe($('modes'));
+  return M;
+})();
+
 // ##### 80-main.js
 // =============================================================== INPUT
 const keys = new Set(); const UI = { open: null, hideHud: false, busy: false };
@@ -2778,7 +2847,7 @@ addEventListener('keydown', (e) => {
   if (['Space', 'ArrowUp', 'ArrowDown', 'Tab'].includes(e.code) && playing()) e.preventDefault(); if (e.repeat) return;
   if (UI.map) { if (e.code === 'Escape' || e.code === 'KeyN') { e.preventDefault(); closeMap(); } return; } if (e.code === 'KeyN' && playing()) return openMap();
   if (e.code === 'Escape') { if (UI.open) return closeSheet(); if (GAME.state === 'play' && !GAME.over) pause(!GAME.paused); return; } if (e.code === 'KeyM') { AUDIO.setMuted(!AUDIO.muted); feed(AUDIO.muted ? '소리 끔' : '소리 켬'); return; }
-  if (!playing()) return; keys.add(e.code); if (e.code === 'KeyF') IN.msl = true; if (e.code === 'KeyG') IN.bomb = true; if (e.code === 'KeyX') IN.flare = true; if (e.code === 'KeyR' || e.code === 'Tab') IN.next = true; if (e.code === 'KeyC') { CAM.mode = (CAM.mode + 1) % 3; CAM.init = false; feed(`시점: ${CAMN[CAM.mode]}`); }
+  if (MENU.key(e) || !playing()) return; keys.add(e.code); if (e.code === 'KeyF') IN.msl = true; if (e.code === 'KeyG') IN.bomb = true; if (e.code === 'KeyX') IN.flare = true; if (e.code === 'KeyR' || e.code === 'Tab') IN.next = true; if (e.code === 'KeyC') { CAM.mode = (CAM.mode + 1) % 3; CAM.init = false; feed(`시점: ${CAMN[CAM.mode]}`); }
 });
 addEventListener('keyup', (e) => keys.delete(e.code)); addEventListener('blur', () => { keys.clear(); if (playing() && !QS.has('dev')) pause(true); });
 const padPrev = {};
@@ -2802,14 +2871,14 @@ addEventListener('resize', () => { if (UI.map) requestAnimationFrame(drawBigMap)
 function openSheet(id) { UI.open = id; $(id).hidden = false; syncOpts(); if (id === 'help') HELP.draw(); $(id).querySelector(id === 'help' ? 'h2' : 'button')?.focus(); } function closeSheet() { if (UI.open) $(UI.open).hidden = true; UI.open = null; }
 const wake = async () => { AUDIO.vol = OPT.vol; await AUDIO.init(); SND.init(); };
 function begin(mode) { wake(); show(null); closeSheet(); POST.fade = 1; IN.mouse = true; UI.last = mode; startMode(mode); lockMouse(); document.activeElement?.blur(); }
-function toMenu() { GAME.mode = 'menu'; clearWorld(); clearRace(); Object.assign(GAME, { state: 'menu', paused: false, over: null, radio: [], feed: [], trig: [], slowT: 0, arena: null, count: 0, near: 0 }); GAME.s = 1200; resetPlayer(1200); CAM.shot = null; POST.fade = 1; POST.dmgT = 0; document.exitPointerLock?.(); syncBest(); show('title'); }
+function toMenu() { GAME.mode = 'menu'; clearWorld(); clearRace(); Object.assign(GAME, { state: 'menu', paused: false, over: null, radio: [], feed: [], trig: [], slowT: 0, arena: null, count: 0, near: 0 }); GAME.s = 1200; resetPlayer(1200); CAM.shot = null; POST.fade = 1; POST.dmgT = 0; document.exitPointerLock?.(); syncBest(); show('title'); MENU.open(); }
 function showResult(R) { if (GAME.over !== R) return; document.exitPointerLock?.(); $('r-title').textContent = R.mode === 'strike' ? (R.win ? '임무 완료' : '임무 실패') : R.mode === 'race' ? '완주' : '전투 종료'; $('r-sub').textContent = R.best ? '새로운 최고 기록입니다.' : R.win || R.mode !== 'strike' ? '수고하셨습니다.' : '세 번 넘게 추락했습니다. 난이도는 메인 화면에서 낮출 수 있습니다.'; $('r-rank').textContent = R.rank; $('r-rank').className = R.rank; $('r-rows').replaceChildren(...R.rows.flatMap(([a, b]) => { const t = document.createElement('dt'), d = document.createElement('dd'); t.textContent = a; d.textContent = b; return [t, d]; })); show('result'); $('again').focus(); }
 const DN = { easy: '기총과 플레어가 저절로 나가고 미사일은 무제한입니다. 애프터버너가 아주 빨리 차고, 기체가 잘 돌며 벽을 알아서 피합니다. 받는 피해도 크게 줄어듭니다. 점수 0.5배.', normal: '표적이 조준선 가까이 오면 기총이 저절로 나갑니다. 애프터버너와 무기가 빨리 찹니다. 벽을 피하도록 도와주지만 정면으로 부딪치면 추락합니다. 점수 1배.', hard: '보조 없이 직접 조종하고 직접 쏩니다. 작전에서 네 번 추락하면 실패합니다. 점수 2배.' };
 const LVNOTE = { easy: '자동 기총과 플레어, 미사일 무제한, 점수 0.5배', normal: '자동 기총, 빠른 무기 충전, 점수 1배', hard: '보조 없이 직접 조종, 점수 2배' }; // one line on the title screen
 function syncOpts() { document.querySelectorAll('[data-opt]').forEach((n) => { const k = n.dataset.opt; if (n.classList.contains('seg')) n.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === OPT[k])); else if (n.type === 'checkbox') n.checked = OPT[k]; else n.value = OPT[k]; }); $('diff-note').textContent = DN[OPT.diff]; $('level-note').textContent = LVNOTE[OPT.diff]; }
-function syncBest() { const b = OPT.best; for (const n of document.querySelectorAll('[data-best]')) { const v = b[n.dataset.best]; n.textContent = v ? (n.dataset.best === 'race' ? fmtT(v, 2) : v.toLocaleString()) : ''; } }
+function syncBest() { const b = OPT.best; for (const n of document.querySelectorAll('[data-best]')) { const v = b[n.dataset.best]; n.textContent = v ? (n.dataset.best === 'race' ? `최고 기록 ${fmtT(v, 2)}` : `최고 점수 ${v.toLocaleString()}`) : ''; } }
 async function setOpt(k, v) { OPT[k] = v; store.save(); syncOpts(); if (k === 'vol') AUDIO.setVol(v); if (k === 'quality') applyQuality(); if (k === 'diff') GAME.D = DIFF[v]; if (k === 'time' && WORLD.time !== v) { UI.busy = true; try { applyTime(v); await bakeLight(); } finally { UI.busy = false; } } }
-document.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) { if (e.target.classList?.contains('sheet')) closeSheet(); return; } if (b.dataset.mode) begin(b.dataset.mode); else if (b.id === 'show-map') openMap(); else if (b.dataset.open) openSheet(b.dataset.open); else if ('close' in b.dataset) closeSheet(); else if (b.dataset.v) setOpt(b.parentNode.dataset.opt, b.dataset.v); else if (b.id === 'resume') pause(false); else if (b.id === 'restart' || b.id === 'again') { const m = UI.last; GAME.paused = false; begin(m); } else if (b.id === 'quit' || b.id === 'home') toMenu(); });
+document.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) { if (e.target.classList?.contains('sheet')) closeSheet(); return; } if (MENU.busy) return; if (b.dataset.mode) MENU.tap(b.dataset.mode); else if (b.id === 'go') MENU.start(); else if (b.id === 'show-map') openMap(); else if (b.dataset.open) openSheet(b.dataset.open); else if ('close' in b.dataset) closeSheet(); else if (b.dataset.v) { setOpt(b.parentNode.dataset.opt, b.dataset.v); if (e.detail && b.closest('#title')) MENU.open(); } else if (b.id === 'resume') pause(false); else if (b.id === 'restart' || b.id === 'again') { const m = UI.last; GAME.paused = false; begin(m); } else if (b.id === 'quit' || b.id === 'home') toMenu(); });
 document.addEventListener('input', (e) => { const k = e.target.dataset?.opt; if (k) setOpt(k, e.target.type === 'checkbox' ? e.target.checked : +e.target.value); });
 
 // =============================================================== QUALITY: fixed presets, or a scale that follows the measured frame time
