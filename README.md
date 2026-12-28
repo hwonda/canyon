@@ -7,7 +7,7 @@
 - `assets/img/` : 바위·지면·하늘 사진(WebP). `small/` 은 휴대폰용입니다. `assets/gfx.js` 는 같은 사진의 원본 묶음(base64)으로, 파일을 더블클릭해서 열 때 씁니다. 사진을 바꾸면 `python tools/images.py` 로 다시 풀어냅니다. Poly Haven 의 CC0 자료입니다.
   cliff_side, marble_cliff_01, dry_ground_rocks, sandy_gravel_02, kloofendal_48d_partly_cloudy_puresky, wasteland_clouds_puresky
 - `audio/` : 기존 `canyon` 에서 가져온 효과음입니다. 기총, 경고음, 음악은 코드로 합성합니다.
+- `src/lang/` : 번역. 소스에 적힌 한국어 문장이 열쇠이고 언어마다 파일이 하나씩 있습니다. 한국어 문장을 고치거나 더하면 모든 파일에 반영해야 하며, 빠진 문장이 있으면 빌드가 멈추고 알려 줍니다. 주소 끝에 `?lang=zh-TW` 처럼 붙이면 그 언어로 열립니다.
 - `src/63-perf.js` : 화질 단계(최저·낮음·중간·높음)와 자동 조절. 단계별 수치는 `LEVELS` 에 있습니다.
-- `src/05-i18n.js` : 한국어·영어·일본어·중국어 번역표. 코드에 적힌 한국어 문장이 열쇠이므로, 화면 문장을 고치면 여기도 같이 고칩니다. 주소 끝에 `?lang=en` 을 붙이면 그 언어로 열립니다.
 - 휴대폰에서는 `src/72-touch.js` 의 조이스틱과 버튼이 나옵니다. PC 에서 보려면 주소 끝에 `?touch` 를 붙입니다.
 - 기체 모델은 기존 `canyon` 의 것을 옮겨 썼습니다.

@@ -8,7 +8,7 @@ const MENU = (() => {
     free: { go: '이륙', note: 550, shots: ['over', 'flyby'], text: '적도 미사일도 없습니다. 바위 아치와 철교 아래로 마음껏 날아 보십시오.' },
   };
   M.list = () => btn('strike').offsetTop !== btn('race').offsetTop; // narrow screens stack the modes
-  M.place = () => { const b = btn(M.sel); if (!b.offsetWidth) return; const x = M.list() ? b.offsetLeft + b.offsetWidth - cur.offsetWidth - 10 : b.offsetLeft + (b.offsetWidth - cur.offsetWidth) / 2, y = M.list() ? b.offsetTop + (b.offsetHeight - cur.offsetHeight) / 2 : b.offsetTop - cur.offsetHeight - (innerHeight > 480 ? 12 : 4); cur.style.transform = `translate(${x}px, ${y}px)`; };
+  M.place = () => { const b = btn(M.sel); if (!b.offsetWidth) return; const x = M.list() ? (LANG.rtl ? b.offsetLeft + 10 : b.offsetLeft + b.offsetWidth - cur.offsetWidth - 10) : b.offsetLeft + (b.offsetWidth - cur.offsetWidth) / 2, y = M.list() ? b.offsetTop + (b.offsetHeight - cur.offsetHeight) / 2 : b.offsetTop - cur.offsetHeight - (innerHeight > 480 ? 12 : 4); cur.style.transform = `translate(${x}px, ${y}px)`; };
   M.pick = (m, quiet) => {
     const changed = m !== M.sel; M.sel = m; root.dataset.sel = m; for (const k of ids) { const b = btn(k), on = k === m; b.setAttribute('aria-current', on); b.tabIndex = on ? 0 : -1; }
     $('brief').textContent = _t(INFO[m].text); $('go-t').textContent = _t(INFO[m].go); M.place(); if (quiet) return; btn(m).focus({ preventScroll: true });
@@ -21,7 +21,7 @@ const MENU = (() => {
   M.shot = () => { const s = INFO[M.sel].shots; M.i = ((M.i ?? -1) + 1) % s.length; return s[M.i]; };
   M.key = (e) => { // true when the title screen used the key
     if (root.hidden || UI.open || e.target.tagName === 'SELECT' || e.ctrlKey || e.altKey || e.metaKey) return false; if (M.busy) { e.preventDefault(); return true; }
-    const dx = { ArrowRight: 1, KeyD: 1, ArrowLeft: -1, KeyA: -1 }[e.code] || 0, dy = { ArrowDown: 1, KeyS: 1, ArrowUp: -1, KeyW: -1 }[e.code] || 0;
+    const dx = ({ ArrowRight: 1, KeyD: 1, ArrowLeft: -1, KeyA: -1 }[e.code] || 0) * (LANG.rtl ? -1 : 1), dy = { ArrowDown: 1, KeyS: 1, ArrowUp: -1, KeyW: -1 }[e.code] || 0;
     if (dx || dy) { e.preventDefault(); const l = M.list(), a = l ? dy : dx, b = l ? dx : -dy; if (a) M.move(a); else M.level(b); return true; }
     if (['Enter', 'NumpadEnter', 'Space'].includes(e.code) && (document.activeElement === document.body || !document.activeElement)) { e.preventDefault(); M.start(); return true; } return false;
   };
