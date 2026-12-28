@@ -19,7 +19,7 @@ const loadMsg = (t, p) => { if (!$('load-msg')) return; $('load-msg').textConten
 // ---------------------------------------------------------------- saved options and records
 const store = (() => {
   let d = {}; try { d = JSON.parse(localStorage.getItem('canyon2') || '{}'); } catch (e) { d = {}; }
-  const o = Object.assign({ diff: 'normal', quality: 'auto', fps: 'auto', time: 'dusk', sens: 1, invert: false, vol: 0.5, music: 0.35, best: {} }, d);
+  const o = Object.assign({ diff: 'normal', quality: 'auto', fps: 'auto', time: 'dusk', sens: 1, flip: false, vol: 0.5, music: 0.35, best: {} }, d);
   return { o, save() { try { localStorage.setItem('canyon2', JSON.stringify(o)); } catch (e) { /* storage may be blocked */ } } };
 })();
 const OPT = store.o;

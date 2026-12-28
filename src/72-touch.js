@@ -56,7 +56,7 @@ const TOUCH = (() => {
     if (!T.on) return; const k = 1 - Math.exp(-(T.tx || T.ty ? 9 * OPT.sens : 13) * dt); T.x += (T.tx - T.x) * k; T.y += (T.ty - T.y) * k; if (Math.abs(T.x) < 0.02 && !T.tx) T.x = 0; if (Math.abs(T.y) < 0.02 && !T.ty) T.y = 0;
     if (T.x || T.y) P.guide = false;
     if (!P.guide && !P.out && !P.dead && !IN.roll && !IN.pitch) { // the pad places an aim point ahead; the aircraft banks towards it, and levels out when the thumb lifts
-      IN.mouse = true; const m = Math.max(Math.abs(T.x), Math.abs(T.y)), psi = Math.atan2(P.fwd.z, P.fwd.x) + Math.sign(T.x) * Math.abs(T.x) ** 1.6 * 0.6 * GAME.D.turn, now = Math.asin(clamp(P.fwd.y, -1, 1)); let el = clamp(-T.y * (OPT.invert ? -1 : 1) * 0.85, now - 0.55, now + 0.55);
+      IN.mouse = true; const m = Math.max(Math.abs(T.x), Math.abs(T.y)), psi = Math.atan2(P.fwd.z, P.fwd.x) + Math.sign(T.x) * Math.abs(T.x) ** 1.6 * 0.6 * GAME.D.turn, now = Math.asin(clamp(P.fwd.y, -1, 1)); let el = clamp(-T.y * (OPT.flip ? -1 : 1) * 0.85, now - 0.55, now + 0.55);
       if (OPT.diff !== 'hard') for (const t of [0.6, 1.1, 1.7]) { const c = P.pos.y + P.vel.y * t - groundH(P.pos.x + P.vel.x * t, P.pos.z + P.vel.z * t); if (c < 16) { el = Math.max(el, now + clamp((16 - c) / 60, 0, 0.45)); break; } }
       P.aim.set(Math.cos(el) * Math.cos(psi), Math.sin(el), Math.cos(el) * Math.sin(psi));
       if ((T.held.has('gun') || (P.auto && P.auto === lockT && lockT.air)) && lockT && !lockT.dead && lockT.d < 1900) { leadPoint(lockT, P.pos, BSPD + P.v, T2).sub(P.pos).normalize(); if (T2.dot(P.fwd) > 0.95) P.aim.lerp(T2, (OPT.diff === 'hard' ? 0.45 : 0.85) * (1 - 0.65 * m)).normalize(); } // thumbs are coarse: draw the nose onto the target while firing
