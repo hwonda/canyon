@@ -240,5 +240,21 @@
  "왼쪽 스틱": "Stick gauche",
  "게임패드": "Manette",
  "한/영": "Langue",
- "버튼 두 개 사이를 누르면 두 개가 함께 눌립니다. 휴대폰을 돌리면 화면 배치가 바뀝니다.": "Appuyez entre deux boutons pour utiliser les deux. Tournez le téléphone pour changer la disposition."
+ "버튼 두 개 사이를 누르면 두 개가 함께 눌립니다. 휴대폰을 돌리면 화면 배치가 바뀝니다.": "Appuyez entre deux boutons pour utiliser les deux. Tournez le téléphone pour changer la disposition.",
+ "순위": "Classement",
+ "{0} 순위": "Classement : {0}",
+ "전체 순위": "Classement complet",
+ "아직 기록이 없습니다. 첫 번째로 이름을 올려 보십시오.": "Aucun score pour l’instant. Inscrivez le premier.",
+ "순위표에 연결하지 못했습니다.": "Impossible de joindre le classement.",
+ "닉네임 (10자 이내)": "Pseudo (10 max.)",
+ "나라": "Pays",
+ "순위 등록": "Envoyer",
+ "등록하는 중": "Envoi en cours",
+ "{0}위로 등록했습니다.": "Vous êtes à la place {0}.",
+ "이전 기록이 더 좋습니다. 내 순위는 {0}위입니다.": "Votre ancien score est meilleur. Il est à la place {0}.",
+ "닉네임을 입력하십시오.": "Saisissez un pseudo.",
+ "나라를 고르십시오.": "Choisissez un pays.",
+ "닉네임에 쓸 수 없는 글자가 있습니다.": "Le pseudo contient des caractères interdits.",
+ "등록하지 못했습니다. 다시 눌러 주십시오.": "Échec de l’envoi. Réessayez.",
+ "비행 중에 난이도를 바꾼 판은 순위에 올릴 수 없습니다.": "Un vol où la difficulté a changé ne peut pas être classé."
 }

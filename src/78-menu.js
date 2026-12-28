@@ -11,7 +11,7 @@ const MENU = (() => {
   M.place = () => { const b = btn(M.sel); if (!b.offsetWidth) return; const x = M.list() ? (LANG.rtl ? b.offsetLeft + 10 : b.offsetLeft + b.offsetWidth - cur.offsetWidth - 10) : b.offsetLeft + (b.offsetWidth - cur.offsetWidth) / 2, y = M.list() ? b.offsetTop + (b.offsetHeight - cur.offsetHeight) / 2 : b.offsetTop - cur.offsetHeight - (innerHeight > 480 ? 12 : 4); cur.style.transform = `translate(${x}px, ${y}px)`; };
   M.pick = (m, quiet) => {
     const changed = m !== M.sel; M.sel = m; root.dataset.sel = m; for (const k of ids) { const b = btn(k), on = k === m; b.setAttribute('aria-current', on); b.tabIndex = on ? 0 : -1; }
-    $('brief').textContent = _t(INFO[m].text); $('go-t').textContent = _t(INFO[m].go); M.place(); if (quiet) return; btn(m).focus({ preventScroll: true });
+    $('brief').textContent = _t(INFO[m].text); $('go-t').textContent = _t(INFO[m].go); M.place(); RANK.title(); if (quiet) return; btn(m).focus({ preventScroll: true });
     if (changed) { CAM.shot = null; M.i = 0; POST.fade = Math.max(POST.fade, 0.45); wake().then(() => { SND.beep(INFO[m].note, 0.06, 0.05, 'triangle'); SND.beep(INFO[m].note * 1.5, 0.09, 0.04, 'triangle', 0.05); }).catch(() => {}); }
   };
   M.move = (d) => M.pick(ids[(ids.indexOf(M.sel) + d + ids.length) % ids.length]);

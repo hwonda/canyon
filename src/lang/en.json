@@ -240,5 +240,21 @@
  "왼쪽 스틱": "Left stick",
  "게임패드": "Gamepad",
  "한/영": "Lang",
- "버튼 두 개 사이를 누르면 두 개가 함께 눌립니다. 휴대폰을 돌리면 화면 배치가 바뀝니다.": "Press between two buttons to press both. Turn the phone to change the layout."
+ "버튼 두 개 사이를 누르면 두 개가 함께 눌립니다. 휴대폰을 돌리면 화면 배치가 바뀝니다.": "Press between two buttons to press both. Turn the phone to change the layout.",
+ "순위": "Rankings",
+ "{0} 순위": "Rankings: {0}",
+ "전체 순위": "Full rankings",
+ "아직 기록이 없습니다. 첫 번째로 이름을 올려 보십시오.": "No records yet. Be the first on the list.",
+ "순위표에 연결하지 못했습니다.": "Could not reach the rankings.",
+ "닉네임 (10자 이내)": "Nickname (max 10)",
+ "나라": "Country",
+ "순위 등록": "Submit",
+ "등록하는 중": "Submitting",
+ "{0}위로 등록했습니다.": "You are number {0}.",
+ "이전 기록이 더 좋습니다. 내 순위는 {0}위입니다.": "Your earlier record is better. It is number {0}.",
+ "닉네임을 입력하십시오.": "Enter a nickname.",
+ "나라를 고르십시오.": "Choose a country.",
+ "닉네임에 쓸 수 없는 글자가 있습니다.": "The nickname has characters that cannot be used.",
+ "등록하지 못했습니다. 다시 눌러 주십시오.": "Could not submit. Please try again.",
+ "비행 중에 난이도를 바꾼 판은 순위에 올릴 수 없습니다.": "Flights where the difficulty was changed cannot be ranked."
 }
