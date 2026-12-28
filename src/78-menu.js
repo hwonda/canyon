@@ -1,6 +1,6 @@
 // =============================================================== TITLE MENU: arrow keys or a tap move the selection, Enter or a second tap starts it
 const MENU = (() => {
-  const M = { sel: 'strike', busy: false }, ids = ['strike', 'race', 'survive', 'free'], root = $('title'), cur = $('cursor'), btn = (m) => root.querySelector(`[data-mode="${m}"]`);
+  const M = { sel: 'strike', busy: false }, ids = ['strike', 'survive', 'race', 'free'], root = $('title'), cur = $('cursor'), btn = (m) => root.querySelector(`[data-mode="${m}"]`);
   const INFO = { // go: start button, note: pitch of the selection sound, shots: camera angles behind the menu
     strike: { go: '출격', note: 330, shots: ['low', 'wing'], text: '능선 위에는 미사일이 기다립니다. 협곡 바닥으로 숨어 60 km를 날아가 요새를 무너뜨리십시오.' },
     race: { go: '출발', note: 660, shots: ['chase', 'flyby'], text: '관문을 놓치면 2초가 더해집니다. 벽과 바닥에 붙어 날수록 애프터버너가 빨리 찹니다.' },
