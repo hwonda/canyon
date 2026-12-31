@@ -11,7 +11,7 @@ h1 { font-weight: 800; font-size: clamp(56px, 8.4vw, 132px); line-height: 1; let
 .screen { position: fixed; inset: 0; padding: clamp(24px, 5vw, 76px); display: flex; flex-direction: column; justify-content: flex-end; overflow: auto; background: linear-gradient(78deg, rgba(22,10,5,.82) 0%, rgba(22,10,5,.5) 34%, rgba(22,10,5,0) 62%); }
 #title { justify-content: space-between; gap: 28px; } #title header p { margin-top: 18px; max-width: 26em; font-size: clamp(15px, 1.25vw, 19px); color: var(--dim); }
 #modes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; width: min(960px, 100%); }
-#level { width: min(520px, 100%); margin-top: auto; } .lv { display: flex; align-items: center; gap: 20px; } .lv > span { color: var(--dim); } .lv .seg { flex: 1; flex-wrap: nowrap; gap: 8px; } .lv .seg button { flex: 1; min-height: 44px; padding: 0 6px; text-align: center; font-weight: 700; color: var(--paper); background: rgba(22,10,5,.5); border: 1px solid var(--line); border-radius: 3px; } .lv .seg button[aria-pressed=true] { background: var(--amber); border-color: var(--amber); color: var(--ink); } #level-note { margin-top: 8px; font-size: 14.5px; color: var(--dim); }
+      
 #modes button { display: flex; flex-direction: column; min-width: 0; padding: 12px 14px; background: rgba(22,10,5,.74); border: 1px solid var(--line); border-radius: 3px; transition: background .18s, border-color .18s; } #modes b { font-size: 19px; font-weight: 720; letter-spacing: -.03em; line-height: 1.3; }
 #modes .what { margin-top: 2px; font-size: 14px; line-height: 1.45; color: var(--dim); }
 #modes em { margin-top: auto; padding-top: 6px; font: 600 14px/1.4 'Saira Semi Condensed', 'Pretendard Variable', sans-serif; color: var(--amber); } #modes em:empty { display: none; }
@@ -57,7 +57,7 @@ kbd { background: var(--k); color: var(--ink); border-radius: 3px; padding: 2px 
 .demo { position: relative; background: #2b1812; border-radius: 10px; } .paused .dpad, .paused .tb { visibility: hidden; } .demo .dpad, .demo .tb { visibility: visible; } .touch .panel { background: #1e0f09; } .for-touch { display: none; } .touch .for-touch { display: block; } .touch .for-keys { display: none; } .for-touch .kgroups dt { min-width: 74px; }
 @supports (padding: env(safe-area-inset-top)) { .screen { padding: max(clamp(20px, 5vw, 76px), env(safe-area-inset-top)) max(clamp(20px, 5vw, 76px), env(safe-area-inset-right)) max(clamp(18px, 5vw, 76px), env(safe-area-inset-bottom)) max(clamp(20px, 5vw, 76px), env(safe-area-inset-left)); } .panel { padding-right: max(clamp(22px, 3.4vw, 48px), env(safe-area-inset-right)); } }
 @media (max-width: 560px) and (orientation: portrait) { .screen { background: linear-gradient(180deg, rgba(22,10,5,.66) 0%, rgba(22,10,5,.12) 38%, rgba(22,10,5,.86) 100%); } }
-@media (max-height: 480px) { #title { background: linear-gradient(90deg, rgba(22,10,5,.84), rgba(22,10,5,.6) 75%, rgba(22,10,5,.35)); gap: 10px; padding-block: 16px; } #title h1 { font-size: 40px; } #title header p { margin-top: 6px; font-size: 14px; } #level { width: min(720px, 100%); display: flex; align-items: center; gap: 18px; } .lv { gap: 14px; flex: none; } .lv .seg button { min-height: 38px; padding: 0 14px; } #level-note { margin: 0; font-size: 13px; }  .col p { margin-bottom: 4px; } #result h2, #pause h2 { font-size: 28px; } #r-rank { font-size: 110px; } #r-rows { font-size: 14.5px; gap: 1px 22px; } #r-rows dd { font-size: 16px; } .r-body { margin: 2px 0 6px; } .big { padding: 9px 22px; margin: 4px 0; } #pause .text, #result .text { padding: 5px 0; } }
+@media (max-height: 480px) { #title { background: linear-gradient(90deg, rgba(22,10,5,.84), rgba(22,10,5,.6) 75%, rgba(22,10,5,.35)); gap: 10px; padding-block: 16px; } #title h1 { font-size: 40px; } #title header p { margin-top: 6px; font-size: 14px; }      .col p { margin-bottom: 4px; } #result h2, #pause h2 { font-size: 28px; } #r-rank { font-size: 110px; } #r-rows { font-size: 14.5px; gap: 1px 22px; } #r-rows dd { font-size: 16px; } .r-body { margin: 2px 0 6px; } .big { padding: 9px 22px; margin: 4px 0; } #pause .text, #result .text { padding: 5px 0; } }
 
 /* title menu: each mode has one colour; the selected card is filled with it and the fighter moves above it */
 #title { --m: #ff6a50; } #title[data-sel=race] { --m: #6fd0ff; } #title[data-sel=survive] { --m: #c9abff; } #title[data-sel=free] { --m: #a8e0a4; }
@@ -95,7 +95,7 @@ kbd { background: var(--k); color: var(--ink); border-radius: 3px; padding: 2px 
 
 /* languages */
 select { font: inherit; font-size: 15px; color: var(--paper); background: rgba(22,10,5,.6); border: 1px solid var(--line); border-radius: 3px; padding: 6px 8px; cursor: pointer; } select:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; } option { background: var(--ink); }
-.lv .seg button { white-space: nowrap; } :root:lang(ja) body { font-family: 'Hiragino Sans', 'Yu Gothic UI', 'Noto Sans JP', Meiryo, sans-serif; } :root:lang(zh) body { font-family: 'PingFang SC', 'Microsoft YaHei UI', 'Noto Sans SC', sans-serif; } :root:lang(zh-TW) body { font-family: 'PingFang TC', 'Microsoft JhengHei UI', 'Noto Sans TC', sans-serif; } :root:lang(ar) body { font-family: 'Segoe UI', 'Geeza Pro', 'Noto Sans Arabic', Tahoma, sans-serif; } :root:is(:lang(ja), :lang(zh)) body { word-break: normal; line-break: strict; }
+ :root:lang(ja) body { font-family: 'Hiragino Sans', 'Yu Gothic UI', 'Noto Sans JP', Meiryo, sans-serif; } :root:lang(zh) body { font-family: 'PingFang SC', 'Microsoft YaHei UI', 'Noto Sans SC', sans-serif; } :root:lang(zh-TW) body { font-family: 'PingFang TC', 'Microsoft JhengHei UI', 'Noto Sans TC', sans-serif; } :root:lang(ar) body { font-family: 'Segoe UI', 'Geeza Pro', 'Noto Sans Arabic', Tahoma, sans-serif; } :root:is(:lang(ja), :lang(zh)) body { word-break: normal; line-break: strict; }
 :root:not(:lang(ko)) h1 { letter-spacing: -.035em; } :root:is(:lang(ja), :lang(zh)) h2, :root:is(:lang(ja), :lang(zh)) b { letter-spacing: 0; }
 @media (max-width: 560px) { #title footer { gap: 8px 16px; } #title #go { min-width: 108px; padding-inline: 18px; } }
 
@@ -105,9 +105,9 @@ select { font: inherit; font-size: 15px; color: var(--paper); background: rgba(2
 @media (max-width: 560px) and (orientation: portrait) { [dir=rtl] .screen { background-image: linear-gradient(180deg, rgba(22,10,5,.66) 0%, rgba(22,10,5,.12) 38%, rgba(22,10,5,.86) 100%); } }
 [dir=rtl] #r-rows dd { direction: ltr; text-align: left; }
 /* small phones: long languages need the room */
-@media (max-width: 400px) { .lv > span { display: none; } #title footer { gap: 6px 14px; } #title #go { min-width: 96px; } }
-@media (max-width: 400px) and (max-height: 700px) { #title { padding-block: 14px; gap: 10px; } #title h1 { font-size: min(44px, 11vw); } #title header p { margin-top: 8px; font-size: 14px; } #title #brief { min-height: 0; } #level-note { margin-top: 5px; font-size: 13px; } #modes button { padding: 6px 12px; } #title #go { padding-block: 8px; } }
-@media (max-height: 480px) and (max-width: 740px) { #modes button { padding: 6px 9px; } #modes b { font-size: 15.5px; } #modes .what, #modes .more { font-size: 12.5px; } .lv .seg button { padding: 0 10px; } }
+@media (max-width: 400px) {  #title footer { gap: 6px 14px; } #title #go { min-width: 96px; } }
+@media (max-width: 400px) and (max-height: 700px) { #title { padding-block: 14px; gap: 10px; } #title h1 { font-size: min(44px, 11vw); } #title header p { margin-top: 8px; font-size: 14px; } #title #brief { min-height: 0; }  #modes button { padding: 6px 12px; } #title #go { padding-block: 8px; } }
+@media (max-height: 480px) and (max-width: 740px) { #modes button { padding: 6px 9px; } #modes b { font-size: 15.5px; } #modes .what, #modes .more { font-size: 12.5px; }  }
 
 /* rankings */
 .flag { flex: none; width: 24px; height: 18px; border-radius: 2px; background: url(assets/img/flags.webp) 0 0 / 1600% 1600%; }
@@ -123,13 +123,7 @@ select { font: inherit; font-size: 15px; color: var(--paper); background: rgba(2
 @media (max-height: 480px) and (max-width: 740px) { #title footer { gap: 8px 16px; } #title footer select { max-width: 118px; } #title #go { min-width: 104px; } }
 html:not(.flip) .fl, html.flip .nf { display: none !important; }
 
-/* stages of the operation */
-#title:not([data-sel=strike]) #stages, #title:not([data-sel=strike]) .h-stage { display: none; } #stages { margin-bottom: 8px; } .h-stage { margin-inline-end: 12px; }
-#stages button { display: grid; grid-template-columns: 1fr auto; align-items: baseline; padding: 5px 10px 6px; text-align: start; min-width: 0; } #stages b { font: 700 22px/1.1 'Saira Semi Condensed', sans-serif; } #stages em { font: 700 17px/1.1 'Saira Semi Condensed', sans-serif; color: var(--amber); } #stages button span { grid-column: 1 / 3; font-size: 13px; font-weight: 600; line-height: 1.3; white-space: normal; } #stages [aria-pressed=true] em { color: var(--ink); }
-@media (max-width: 560px), (max-height: 700px) { #stages button { padding-block: 0; align-items: center; } #stages button span { display: none; } }
-@media (max-height: 480px) { #stages { margin-bottom: 0; } #stages button { min-width: 44px; } }
-@media (min-width: 561px) and (min-height: 481px) { #level { display: grid; grid-template-columns: auto 1fr; gap: 8px 20px; align-items: center; } #level .lv { display: contents; } #level-note { grid-column: 1 / 3; margin-top: 0; } }
-@media (max-width: 560px) and (orientation: portrait) { #stages button { padding-inline: 8px; } #stages b { font-size: 17px; } #stages b::before { content: 'STAGE '; font-size: 12px; } }
-@media (max-height: 480px) { [data-sel=strike] #level-note { display: none; } }
-@media (max-height: 480px) and (max-width: 740px) { #level .lv > span { display: none; } }
-#result #again.text { margin: 0; }
+#modes { margin-top: auto !important; }
+#result .text, #result #again.text { margin: 0; }
+#result #again.big { margin-top: 10px; }
+.r-act { flex-wrap: wrap; row-gap: 8px; }

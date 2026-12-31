@@ -15,15 +15,13 @@ const MENU = (() => {
     if (changed) { CAM.shot = null; M.i = 0; POST.fade = Math.max(POST.fade, 0.45); wake().then(() => { SND.beep(INFO[m].note, 0.06, 0.05, 'triangle'); SND.beep(INFO[m].note * 1.5, 0.09, 0.04, 'triangle', 0.05); }).catch(() => {}); }
   };
   M.move = (d) => M.pick(ids[(ids.indexOf(M.sel) + d + ids.length) % ids.length]);
-  M.level = (d) => { const L = ['easy', 'normal', 'hard'], v = L[clamp(L.indexOf(OPT.diff) + d, 0, 2)]; if (v !== OPT.diff) { setOpt('diff', v); if (SND.ready) SND.beep(500, 0.05, 0.04, 'triangle'); } };
   M.start = () => { if (M.busy) return; M.busy = true; wake(); root.classList.add('launch'); setTimeout(() => { M.busy = false; root.classList.remove('launch'); begin(M.sel); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 380); };
   M.tap = (m) => { if (M.busy) return; if (m === M.sel) M.start(); else M.pick(m); };
   M.shot = () => { const s = INFO[M.sel].shots; M.i = ((M.i ?? -1) + 1) % s.length; return s[M.i]; };
   M.key = (e) => { // true when the title screen used the key
     if (root.hidden || UI.open || e.target.tagName === 'SELECT' || e.ctrlKey || e.altKey || e.metaKey) return false; if (M.busy) { e.preventDefault(); return true; }
-    const st = /^(?:Digit|Numpad)([1-4])$/.exec(e.code); if (st && M.sel === 'strike') { e.preventDefault(); if (st[1] !== OPT.stage) { setOpt('stage', st[1]); if (SND.ready) SND.beep(500, 0.05, 0.04, 'triangle'); } return true; }
     const dx = ({ ArrowRight: 1, KeyD: 1, ArrowLeft: -1, KeyA: -1 }[e.code] || 0) * (LANG.rtl ? -1 : 1), dy = { ArrowDown: 1, KeyS: 1, ArrowUp: -1, KeyW: -1 }[e.code] || 0;
-    if (dx || dy) { e.preventDefault(); const l = M.list(), a = l ? dy : dx, b = l ? dx : -dy; if (a) M.move(a); else M.level(b); return true; }
+    if (dx || dy) { e.preventDefault(); const a = M.list() ? dy : dx; if (a) M.move(a); return true; }
     if (['Enter', 'NumpadEnter', 'Space'].includes(e.code) && (document.activeElement === document.body || !document.activeElement)) { e.preventDefault(); M.start(); return true; } return false;
   };
   M.open = () => { M.pick(M.sel, true); btn(M.sel).focus({ preventScroll: true }); };

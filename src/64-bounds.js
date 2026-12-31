@@ -16,7 +16,7 @@ RET.step = (dt) => {
   const c = Math.ceil(RET.t); RET.t -= dt; if (Math.ceil(RET.t) !== c) SND.beep(RET.t < 3 ? 880 : 620, 0.09, 0.09); if (RET.t <= 0) RET.back();
 };
 RET.back = () => { // no crash and no penalty, but no fresh hull or weapons either
-  const keep = { hp: P.hp, msl: P.msl, bomb: P.bomb, flare: P.flare, boost: P.boost }; resetPlayer(GAME.mode === 'survive' ? START.survive() : GAME.mode === 'strike' ? Math.min(RET.s, stage().end - 1800) : RET.s, startY()); Object.assign(P, keep); P.out = false; RET.blink = 1; feed('경로로 되돌렸습니다', 0, '#ffd27a');
+  const keep = { hp: P.hp, msl: P.msl, bomb: P.bomb, flare: P.flare, boost: P.boost }; resetPlayer(GAME.mode === 'survive' ? START.survive() : GAME.mode === 'strike' ? Math.min(RET.s, (stage().to ?? stage().end) - 1800) : RET.s, startY()); Object.assign(P, keep); P.out = false; RET.blink = 1; feed('경로로 되돌렸습니다', 0, '#ffd27a');
 };
 // countdown, arrow and marker; y: the free line under the other warnings
 RET.draw = (cx, cy, y, S, tc) => {
