@@ -83,5 +83,5 @@ function drawHud(dt) {
   else if (GAME.pull > 0 && bl) txt('상승', cx, yw, 30, COL.r, 'center'); else if (GAME.expo > 0.02 && !RET.out) { txt('레이더 노출', cx, yw, 22, COL.a, 'center'); bar(cx - 80 * S, yw + 9 * S, 160 * S, 5 * S, GAME.expo, COL.r); }
   RET.draw(cx, cy, yw + (GAME.threat ? 58 : GAME.pull > 0 ? 34 : 0) * S, S, tc);
   if (P.dead) { txt(P.why === 'rock' ? '지형 충돌' : '격추당함', cx, HH * 0.4, 44, COL.r, 'center', clamp(P.dead * 2)); txt('곧 다시 출격합니다', cx, HH * 0.4 + 32 * S, 17, COL.w, 'center', clamp(P.dead * 2 - 1)); }
-  if (P.guide && !P.dead && !(GAME.count > 0)) txt(tc ? '조이스틱을 밀면 직접 조종합니다' : '마우스나 A D 키를 움직이면 직접 조종합니다', cx, up ? HH - 66 * S : HH * (tc ? 0.95 : 0.68), tc ? 15 : 18, COL.a, 'center');
+  if ((P.guide || (!tc && GAME.t < 6 && !GAME.over)) && !P.dead && !(GAME.count > 0)) txt(tc ? '조이스틱을 밀면 직접 조종합니다' : '마우스로 방향, W로 가속', cx, up ? HH - 66 * S : HH * (tc ? 0.95 : 0.68), tc ? 15 : 18, COL.a, 'center');
 }

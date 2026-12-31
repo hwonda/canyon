@@ -18,7 +18,7 @@ addEventListener('keyup', (e) => keys.delete(e.code)); addEventListener('blur', 
 const padPrev = {};
 function readInput(dt) {
   if (GAME.mode === 'menu' || GAME.over || UI.bot) return; const K = (...a) => a.some((k) => keys.has(k)) ? 1 : 0, iv = OPT.flip ? -1 : 1; // up climbs on every device; the setting turns all of them over
-  IN.pitch = (K('KeyW', 'ArrowUp') - K('KeyS', 'ArrowDown')) * iv; IN.roll = K('KeyD', 'ArrowRight') - K('KeyA', 'ArrowLeft'); IN.yaw = 0; IN.boost = !!K('ShiftLeft', 'ShiftRight'); IN.brake = !!K('KeyQ'); IN.gun = !!K('LMB', 'Space'); IN.back = !!K('KeyB');
+  IN.pitch = (K('ArrowUp') - K('ArrowDown')) * iv; IN.roll = K('KeyD', 'ArrowRight') - K('KeyA', 'ArrowLeft'); IN.yaw = 0; IN.boost = !!K('KeyW', 'ShiftLeft', 'ShiftRight'); IN.brake = !!K('KeyS', 'KeyQ'); IN.gun = !!K('LMB', 'Space'); IN.back = !!K('KeyB');
   const g = [...(navigator.getGamepads?.() || [])].find((p) => p && p.connected && p.mapping === 'standard'); if (g) { const dz = (v) => (Math.abs(v) < 0.14 ? 0 : (v - Math.sign(v) * 0.14) / 0.86), b = (i) => g.buttons[i]?.value > 0.4, edge = (i) => { const n = b(i), r = n && !padPrev[i]; padPrev[i] = n; return r; }, r = dz(g.axes[0]), p = dz(g.axes[1]);
     if (r || p) { IN.roll = r; IN.pitch = -p * iv; IN.mouse = false; } if (b(7)) IN.gun = true; if (b(5)) IN.boost = true; if (b(4)) IN.brake = true; if (b(10) || b(6)) IN.back = true; if (edge(0)) IN.msl = true; if (edge(1)) IN.bomb = true; if (edge(2)) IN.flare = true; if (edge(3)) IN.next = true; if (edge(9)) pause(true); if (edge(8)) { CAM.mode = (CAM.mode + 1) % 3; CAM.init = false; } }
   TOUCH.read(dt);
