@@ -6,7 +6,7 @@ const _t = (ko, ...v) => { let s = LANG.dict ? LANG.dict.get(ko) : ko; if (s ===
 const ltr = (s) => (LANG.rtl ? `\u2066${s}\u2069` : s); // keeps "+500" and "1.2 km" in order inside Arabic
 // remembers the Korean of every fixed piece of page text, so the language can change without a reload
 LANG.scan = () => {
-  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), add = (n, set, s) => { const k = s.trim(); if (/[가-힣]/.test(k)) LANG.nodes.push(() => set(s.replace(k, () => _t(k)))); };
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), add = (n, set, s) => { const k = s.trim(); if (/[가-힣]/.test(k) && !(n.closest ? n : n.parentElement)?.closest('.d-btn')) LANG.nodes.push(() => set(s.replace(k, () => _t(k)))); };
   for (let n; (n = w.nextNode());) if (!LANG.seen.has(n) && !['SCRIPT', 'NOSCRIPT', 'OPTION'].includes(n.parentNode.tagName)) { LANG.seen.add(n); const m = n; add(m, (s) => (m.data = s), m.data); }
   for (const e of document.querySelectorAll('[placeholder]')) if (!LANG.seen.has(e)) add(e, (s) => (e.placeholder = s), e.placeholder);
   for (const e of document.querySelectorAll('[aria-label]')) if (!LANG.seen.has(e)) { LANG.seen.add(e); add(e, (s) => e.setAttribute('aria-label', s), e.getAttribute('aria-label')); }

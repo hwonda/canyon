@@ -6,9 +6,9 @@ const STAGE = [
   { name: '레이더 기지', goal: '레이더 기지 파괴', from: 200, end: CS[6], quick: 150 },
   { name: '연료 기지', goal: '연료 기지 파괴', from: CS[7] + 700, end: CS[13], to: CS[13] - 420, quick: 150 },
   { name: '붉은 요새', goal: '지휘 벙커 파괴', from: CS[14] + 700, end: CS[19], quick: 140 },
-  { name: '붉은 늑대', goal: '적 에이스 격추', from: CS[19] - 1800, end: CS[19], quick: 150, air: true },
+  { name: '최종 기지', goal: '최종 기지 파괴', from: CS[19] - 2700, end: CS[19], quick: 150, air: true },
 ];
-const stage = () => STAGE[GAME.stage - 1], startY = () => (GAME.mode === 'survive' || (GAME.mode === 'strike' && stage().air) ? 480 : undefined);
+const stage = () => STAGE[GAME.stage - 1], startY = () => (GAME.mode === 'survive' ? 480 : GAME.mode === 'strike' && stage().air ? 240 : undefined); // low enough for the last base to show above the jet
 const FIRST = () => !OPT.best.st?.some(Boolean);
 function setupStrike() {
   // ground targets are placed up front; each side of the river is searched for flat ground
@@ -50,14 +50,17 @@ function setupStrike() {
     at(CS[17], () => {}, true); at(CS[18] + 1400, () => radio('관제', '붉은 요새가 보인다. 벙커는 장갑이 두껍다. 폭탄을 떨어뜨려라.'), true);
   } else {
     const b = BASIN[2], h = pathAt(st.from).h, mk = (type, a, y) => { const e = spawn(type, V3(b.x + Math.cos(a) * 1900, y, b.z + Math.sin(a) * 1900), { ai: 'dog', v: 290, cool: 2, mcool: rnd(4, 8), jt: rnd(6), s: b.s }); e.dir.set(-Math.cos(a), 0, -Math.sin(a)); return e; };
-    burn(V3(TARGET.x, groundH(TARGET.x, TARGET.z) + 2, TARGET.z), 9, 240); for (const a of [-0.5, 0.2, 0.9]) mk('fighter', h + a, 600); n = 6;
-    GAME.next = () => { // the escort is down: here comes the ace
-      const ace = mk('ace', h + 2.2, 600); ace.hp = ace.max = 760; mk('fighter', h + 1.9, 640); mk('fighter', h + 2.5, 640); GAME.boss = ace; P.hp = Math.min(100, P.hp + 40); GAME.objective = st.goal; radio('관제', '붉은 늑대가 나타났다!'); radio('붉은 늑대', '내 하늘에서 살아 나갈 생각은 버려라.'); SND.beep(110, 0.7, 0.18, 'sawtooth');
-      ace.onDead = () => { radio('관제', '붉은 늑대 격추. 임무 완료, 귀환하라.'); GAME.slowT = 1.8; GAME.win = 1.6; P.inv = 9; };
+    const spot = (t, a, r) => { const x = TARGET.x + Math.cos(a) * r, z = TARGET.z + Math.sin(a) * r; return spawn(t, V3(x, groundH(x, z), z), { h: a }); };
+    for (const a of [1, 4.2]) { const x = TARGET.x + Math.cos(a) * 170, z = TARGET.z + Math.sin(a) * 170; burn(V3(x, groundH(x, z) + 2, z), 7, 240); }
+    base(spawn('core', V3(TARGET.x, groundH(TARGET.x, TARGET.z), TARGET.z), { h: pathAt(st.end).h + Math.PI })); for (const [t, a, q] of [['aaa', 0.4, 190], ['aaa', 3.6, 200]]) spot(t, a, q);
+    for (const a of [-0.3, 0.6]) mk('fighter', h + a, 600).mcool = 9 + a * 5; n = 6;
+    GAME.next = () => { // the escort is down or the base is badly hit: here comes the ace. The base alone decides the stage
+      const ace = mk('ace', h + 2.2, 600); ace.hp = ace.max = 480; P.hp = Math.min(100, P.hp + 40); P.flare = 3; radio('관제', '붉은 늑대가 나타났다!'); radio('붉은 늑대', '내 하늘에서 살아 나갈 생각은 버려라.'); SND.beep(110, 0.7, 0.18, 'sawtooth');
+      ace.onDead = () => { P.hp = Math.min(100, P.hp + 40); P.msl = 6; P.bomb = 2; if (!GAME.boss.dead) radio('관제', '붉은 늑대 격추! 이제 최종 기지를 폭파하라.'); };
     };
-    at(0, () => radio('관제', '벙커 파괴 확인. 잠깐, 고속으로 접근하는 적기가 있다.'));
+    at(0, () => radio('관제', '최종 기지가 보인다. 적 전투기를 조심하며 폭파하라.'));
   }
-  GAME.total = n; GAME.objective = st.air ? '적기를 막아내십시오' : st.goal; GAME.sect = `STAGE ${GAME.stage}  ${_t(st.name)}`; GAME.sectT = 4;
+  GAME.total = n; GAME.objective = st.goal; GAME.sect = `STAGE ${GAME.stage}  ${_t(st.name)}`; GAME.sectT = 4;
 }
 // the base is gone: the stage is won
 function baseDown(e) {
@@ -94,7 +97,7 @@ function startMode(mode) {
   if (mode === 'strike') setupStrike(); else if (mode === 'race') setupRace(); else if (mode === 'survive') setupSurvive(); else if (mode === 'free') GAME.objective = '자유 비행';
   GAME.trig.sort((a, b) => a.s - b.s);
 }
-// a crash starts the run again from the very beginning, in every mode that does not end with it
+// a crash ends a flight that has a score, so it can go on the ranking at once; race and free flight have none yet and start again from the beginning
 function retry() { const m = GAME.mode; startMode(m); if (m === 'race') GAME.count = 1.2; RANK.start(m); POST.fade = 1; }
 const underDone = new Set();
 function stepMode(dt) {
@@ -104,22 +107,22 @@ function stepMode(dt) {
   const n = nearestS(P.pos.x, P.pos.z, GAME.s, 1600); if (n.d < 2400) GAME.s = n.s; else { const m = nearestS(P.pos.x, P.pos.z); GAME.s = m.s; } GAME.off = n.d;
   let b = null; for (const q of BASIN) if (Math.hypot(P.pos.x - q.x, P.pos.z - q.z) < 2300) b = q; GAME.arena = b ? { x: b.x, z: b.z, r: 1250 } : null;
   if (GAME.win > 0 && (GAME.win -= dt) <= 0) return finish(true);
-  if (GAME.next && !E.some((e) => !e.dead)) { const f = GAME.next; GAME.next = null; f(); }
-  if (GAME.mode === 'strike') { if (!RET.out && GAME.s > GAME.sMax && GAME.s - GAME.sMax < 4000) GAME.sMax = GAME.s; while (GAME.trig.length && GAME.trig[0].s <= GAME.sMax) { const t = GAME.trig.shift(); if (t.cp) { P.hp = Math.min(100, P.hp + 40); P.msl = 6; P.bomb = 2; } t.fn(); } }
+  if (GAME.next && !P.dead && !(GAME.win > 0) && (!E.some((e) => !e.dead && e.air) || GAME.boss.hp < GAME.boss.max * 0.45)) { const f = GAME.next; GAME.next = null; f(); }
+  if (GAME.mode === 'strike') { if (GAME.s > GAME.sMax && GAME.s - GAME.sMax < 4000) GAME.sMax = GAME.s; while (GAME.trig.length && GAME.trig[0].s <= GAME.sMax) { const t = GAME.trig.shift(); if (t.cp) { P.hp = Math.min(100, P.hp + 40); P.msl = 6; P.bomb = 2; } t.fn(); } }
   GAME.sectT -= dt; if (GAME.mode === 'race') stepRace(dt); if (GAME.mode === 'survive') stepSurvive(dt);
   // flying under arches and bridges
   for (const a of PIECES) { const dx = P.pos.x - a.x, dz = P.pos.z - a.z, f = dx * Math.cos(a.h) + dz * Math.sin(a.h); if (a.pf !== undefined && a.pf * f < 0 && Math.abs(f) < 60 && Math.abs(-dx * Math.sin(a.h) + dz * Math.cos(a.h)) < a.half && P.pos.y < a.top && !P.dead) { addScore(a.kind === 'arch' ? 300 : 400, _t('{0} 아래 통과', _t(a.name)), GAME.mode === 'strike', '#ffd27a'); P.boost = Math.min(100, P.boost + 25); SND.beep(990, 0.08, 0.05, 'triangle'); } a.pf = f; }
   // radar ceiling: above the rim every battery on the plateau can see you
   const lim = GAME.arena ? 780 : 490; if (GAME.mode === 'strike' && !P.dead) { const up = P.pos.y > lim; GAME.expo = clamp(GAME.expo + (up ? dt / 3 : -dt / 1.5)); if (up && GAME.expo > 0.3) SND.say('Altitude', 5); if (GAME.expo >= 1) { GAME.expo = 0.45; const a = Math.atan2(P.vel.z, P.vel.x) + rnd(-0.7, 0.7), x = P.pos.x + Math.cos(a) * 2300, z = P.pos.z + Math.sin(a) * 2300; samLaunch(V3(x, groundH(x, z), z), { vmax: 640, turn: 1.35 }); radio('관제', '레이더에 포착됐다. 협곡 안으로 내려가!', 2.5); } } else GAME.expo = 0;
-  const L = BOUND.edge; P.out = Math.abs(P.pos.x) > L || Math.abs(P.pos.z) > L || P.pos.y > BOUND.top; if (P.out) { P.aim.set(-P.pos.x, 400 - P.pos.y, -P.pos.z).normalize(); } RET.step(dt);
-  if (P.dead > (GAME.mode === 'survive' ? 3 : 1) && !(GAME.win > 0)) return GAME.mode === 'survive' ? finish(false) : retry(); // a base already hit still counts
+  WALL.step(dt);
+  if (P.dead > 1 && !(GAME.win > 0)) return GAME.mode === 'survive' || GAME.mode === 'strike' ? finish(false) : retry(); // a base already hit still counts
   // ground proximity voice
   if (!P.dead && GAME.D.assist < 1) { T1.copy(P.pos).addScaledVector(P.vel, 1.3); if (T1.y < groundH(T1.x, T1.z) - 8 && P.fwd.y < 0.05) { GAME.pull = 0.4; SND.say('Pull up. Pull up', 5); } } GAME.pull = Math.max(0, (GAME.pull || 0) - dt);
 }
 function autopilot(h) { const n = nearestS(P.pos.x, P.pos.z, GAME.s, 1500); GAME.s = n.s; if (GAME.s > path.len - 2600 || n.d > 1500) { if (GAME.mode === 'menu') { resetPlayer(1200); CAM.shot = null; } } const a = pathAt(GAME.s + 300), t = GAME.time; P.aim.set(a.x - P.pos.x, Math.max(groundH(a.x, a.z), 5) + h + 18 * Math.sin(t * 0.35) - P.pos.y, a.z - P.pos.z).normalize(); IN.mouse = true; IN.pitch = IN.roll = IN.yaw = 0; IN.gun = IN.brake = false; IN.boost = GAME.mode === 'menu' && (MENU.sel === 'race' || Math.sin(t * 0.22) > 0.55); }
 function finish(win) {
-  if (GAME.over) return; const acc = GAME.shots ? GAME.hits / GAME.shots : 0, R = { win, mode: GAME.mode, t: GAME.t }; GAME.over = R; SND.lock(0); SND.gun(0); IN.gun = false;
-  if (GAME.mode === 'strike') { const q = 55 * Math.min(1, GAME.kills / (GAME.total * 0.55)) + 25 * clamp(1 - GAME.dmgTaken / 160) + 20 * clamp((stage().quick - GAME.t) / 60); R.rank = q >= 86 ? 'S' : q >= 72 ? 'A' : q >= 55 ? 'B' : 'C'; if (win) { const b = Math.round(Math.max(0, stage().quick - GAME.t) * GAME.D.mult) * 10; GAME.score += b; } R.rows = [['점수', GAME.score.toLocaleString(LANG.num)], ['임무 시간', fmtT(GAME.t)], ['격파', `${GAME.kills} / ${GAME.total}`], ['최고 연쇄', _t('{0}회', GAME.best)], ['기총 명중률', `${Math.round(acc * 100)}%`]]; R.val = GAME.score; R.stage = GAME.stage; const B = (OPT.best.st ??= []), Q = (OPT.best.sr ??= []), k = R.stage - 1, L = 'CBAS'; R.best = win && GAME.score > (B[k] || 0); if (R.best) B[k] = GAME.score; if (win && !(L.indexOf(Q[k]) >= L.indexOf(R.rank))) Q[k] = R.rank; if (win) { const o = [1, 2, 3, 4].map((v) => (k + v) % 4), n = o.filter((v) => v > k && !Q[v])[0] ?? o.find((v) => !Q[v]) ?? o[0]; OPT.stage = String(n + 1); } }
+  if (GAME.over) return; const acc = GAME.shots ? GAME.hits / GAME.shots : 0, R = { win, mode: GAME.mode, t: GAME.t, why: P.why }; GAME.over = R; SND.lock(0); SND.gun(0); IN.gun = false;
+  if (GAME.mode === 'strike') { const q = 55 * Math.min(1, GAME.kills / (GAME.total * 0.55)) + 25 * clamp(1 - GAME.dmgTaken / 160) + 20 * clamp((stage().quick - GAME.t) / 60); R.rank = !win ? 'F' : q >= 86 ? 'S' : q >= 72 ? 'A' : q >= 55 ? 'B' : 'C'; if (win) { const b = Math.round(Math.max(0, stage().quick - GAME.t) * GAME.D.mult) * 10; GAME.score += b; } R.rows = [['점수', GAME.score.toLocaleString(LANG.num)], ['임무 시간', fmtT(GAME.t)], ['격파', `${GAME.kills} / ${GAME.total}`], ['최고 연쇄', _t('{0}회', GAME.best)], ['기총 명중률', `${Math.round(acc * 100)}%`]]; R.val = GAME.score; R.stage = GAME.stage; const B = (OPT.best.st ??= []), Q = (OPT.best.sr ??= []), k = R.stage - 1, L = 'CBAS'; R.best = GAME.score > (B[k] || 0); if (R.best) B[k] = GAME.score; if (win && !(L.indexOf(Q[k]) >= L.indexOf(R.rank))) Q[k] = R.rank; if (win) { const o = [1, 2, 3, 4].map((v) => (k + v) % 4), n = o.filter((v) => v > k && !Q[v])[0] ?? o.find((v) => !Q[v]) ?? o[0]; OPT.stage = String(n + 1); } }
   else if (GAME.mode === 'race') { const T = R.T = GAME.t + GAME.miss * 2; R.rank = T < 62 ? 'S' : T < 70 ? 'A' : T < 82 ? 'B' : 'C'; R.rows = [['기록', fmtT(T, 2)], ['놓친 관문', `${GAME.miss} / ${GATES.length}`], ['최고 속도', `${Math.round(GAME.topV * 3.6)} km/h`], ['이전 최고', OPT.best.race ? fmtT(OPT.best.race, 2) : _t('없음')]]; R.best = !OPT.best.race || T < OPT.best.race; if (R.best) { OPT.best.race = T; OPT.best.raceGhost = GAME.rec; } }
   else { R.rank = GAME.wave > 9 ? 'S' : GAME.wave > 6 ? 'A' : GAME.wave > 3 ? 'B' : 'C'; R.rows = [['점수', GAME.score.toLocaleString(LANG.num)], ['버틴 공격', _t('{0}차', Math.max(0, GAME.wave - 1))], ['격추', _t('{0}기', GAME.kills)], ['생존 시간', fmtT(GAME.t)], ['최고 연쇄', _t('{0}회', GAME.best)]]; R.best = GAME.score > (OPT.best.survive || 0); if (R.best) OPT.best.survive = GAME.score; }
   store.save(); if (P.dead) { resetPlayer(GAME.s, 320); } setTimeout(() => showResult(R), win ? 900 : 300);

@@ -21,7 +21,9 @@
 
 <main id="title" class="screen" hidden>
   <header><h1>붉은 협곡</h1><p id="brief"></p></header>
+  <div id="lang"><select data-opt="lang" aria-label="언어"></select></div>
   <aside id="top"><h2 id="top-h">순위</h2><ol id="top-list" class="rk"></ol><button class="text" data-open="ranks">전체 순위</button></aside>
+  <div id="level" class="seg" data-opt="diff" role="group" aria-label="난이도"><button data-v="easy">쉬움</button><button data-v="normal">보통</button><button data-v="hard">어려움</button></div>
   <nav id="modes" aria-label="게임 모드">
     <button data-mode="strike"><b>붉은 요새 작전</b><span class="what">4개 스테이지, 기지 폭파</span><span class="more">한 번 더 눌러 출격</span><em data-best="strike"></em></button>
     <button data-mode="survive"><b>분지 공중전</b><span class="what">몰려오는 적기 격추</span><span class="more">한 번 더 눌러 교전</span><em data-best="survive"></em></button>
@@ -29,7 +31,7 @@
     <button data-mode="free"><b>자유 비행</b><span class="what">적 없는 협곡 비행</span><span class="more">한 번 더 눌러 이륙</span><em></em></button>
     <div id="cursor" aria-hidden="true"><svg viewBox="0 0 132 60"><g class="sc s-race"><path class="ln" d="M98 6l-9 12v24l9 12"/><path class="ln dash" d="M2 20h26M0 30h18M6 40h24"/></g><g class="sc s-free"><path class="ln thin" d="M0 44q14 0 26-12"/><path d="M58 56a7 7 0 0 1 3-13 10 10 0 0 1 19-1 7 7 0 0 1 12 14z" opacity=".5"/></g><g class="sc s-strike"><path class="bomb" d="M62 36h14q6 3 0 6H62l-5 3v-12z"/></g><g class="jet"><path d="M22 27l5 0L22 9h8l13 15 23-1q8-9 19-3l5 3 24 6q-14 5-34 5H42l-18 0-4-3z"/><path class="wing" d="M46 30h28l-16 7H42z"/></g><g class="sc s-race"><path class="ln" d="M98 6l9 12v24l-9 12"/></g><g class="sc s-survive"><path class="ln lock" d="M12 14V3h12M120 14V3h-12M12 44v11h12M120 44v11h-12"/></g></svg></div>
   </nav>
-  <footer><button class="big" id="go"><span id="go-t">출격</span></button><button class="text" data-open="settings">설정</button><button class="text" data-open="ranks">순위</button><p class="for-keys"><span class="h-row"><span class="pair" dir="ltr"><kbd>←</kbd><kbd>→</kbd></span> 모드</span><span class="h-list"><span class="pair"><kbd>↑</kbd><kbd>↓</kbd></span> 모드</span> <kbd>Enter</kbd> 시작</p></footer>
+  <footer><button class="big" id="go"><span id="go-t">출격</span></button><button class="text" data-open="settings">설정</button><button class="text" data-open="ranks">순위</button><p class="for-keys"><span class="h-row"><span class="pair" dir="ltr"><kbd>←</kbd><kbd>→</kbd></span> 모드 <span class="pair"><kbd>↑</kbd><kbd>↓</kbd></span> 난이도</span><span class="h-list"><span class="pair"><kbd>↑</kbd><kbd>↓</kbd></span> 모드 <span class="pair" dir="ltr"><kbd>←</kbd><kbd>→</kbd></span> 난이도</span> <kbd>Enter</kbd> 시작</p></footer>
 </main>
 
 <section id="pause" class="screen dim" hidden>
@@ -49,7 +51,7 @@
   <div class="row"><span>난이도</span><div class="seg" data-opt="diff"><button data-v="easy">쉬움</button><button data-v="normal">보통</button><button data-v="hard">어려움</button></div></div>
   <p class="note" id="diff-note"></p>
   <div class="row"><span>스테이지</span><div class="seg" data-opt="stage"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button></div></div>
-  <label class="row"><span>언어</span><select data-opt="lang"></select></label>
+  <div class="row"><span>언어</span><select data-opt="lang" aria-label="언어"></select></div>
   <div class="row"><span>시간대</span><div class="seg" data-opt="time"><button data-v="dusk">해 질 녘</button><button data-v="day">한낮</button></div></div>
   <div class="row"><span>화질</span><div class="seg" data-opt="quality"><button data-v="auto">자동</button><button data-v="min">최저</button><button data-v="low">낮음</button><button data-v="mid">중간</button><button data-v="high">높음</button></div></div>
   <div class="row"><span>초당 프레임</span><div class="seg" data-opt="fps"><button data-v="auto">자동</button><button data-v="30">30</button></div></div>

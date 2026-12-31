@@ -15,6 +15,7 @@ const RANK = (() => {
     if (box.want !== id) return; box.shown = id; if (!rows.length) return say('아직 기록이 없습니다. 첫 번째로 이름을 올려 보십시오.'); const race = board.startsWith('race');
     box.replaceChildren(...rows.map((r) => { const n = el('li', r.me ? 'me' : ''), nm = el('b'); nm.append(el('bdi', '', r.name)); n.append(el('span', 'no', r.rank), flag(r.country), nm); if (!race) n.append(el('span', 'lv-tag', _t(DIFF[r.diff].name))); n.append(el('span', 'val', race ? fmtT(r.value / 1000, 2) : r.value.toLocaleString(LANG.num))); return n; }));
   };
+  R.flag = flag;
   // title screen: the first five of the selected mode
   let wait = 0; R.title = () => { const m = MENU.sel, box = $('top'); box.hidden = m === 'free'; clearTimeout(wait); if (m === 'free' || !box.offsetWidth) return; $('top-h').textContent = _t(m === 'survive' ? '순위' : '{0} 순위', m === 'strike' ? `STAGE ${OPT.stage}` : _t(DIFF[OPT.diff].name)); wait = setTimeout(() => fill($('top-list'), boardOf(m), 5), 180); };
   // full list
@@ -27,7 +28,7 @@ const RANK = (() => {
   let last = null; const say = (s, ...v) => { $('reg-msg').textContent = s ? _t(s, ...v) : ''; };
   R.lands = () => { const s = $('reg-land'), v = s.value || land(); let co; try { co = new Intl.Collator(LANG.id).compare; } catch (e) { /* plain order */ } s.replaceChildren(new Option(_t('나라'), ''), ...LANDS.map((c) => [landName(c), c]).sort((a, b) => (co ? co(a[0], b[0]) : a[0] < b[0] ? -1 : 1)).map((a) => new Option(a[0], a[1]))); s.value = v; };
   R.result = async (res) => {
-    const f = $('reg'), ok = res.mode !== 'free' && (res.mode !== 'strike' || res.win) && (res.mode === 'race' || GAME.score > 0); last = null; f.hidden = true; $('reg-done').hidden = true; say(''); if (!ok) return; if (GAME.mixed) return say('비행 중에 난이도를 바꾼 판은 순위에 올릴 수 없습니다.');
+    const f = $('reg'), ok = res.mode !== 'free' && (res.mode === 'race' || GAME.score > 0); last = null; f.hidden = true; $('reg-done').hidden = true; say(''); if (!ok) return; if (GAME.mixed) return say('비행 중에 난이도를 바꾼 판은 순위에 올릴 수 없습니다.'); if (res.mode === 'strike' && res.t < 20) return say('20초 넘게 비행해야 순위에 올릴 수 있습니다.'); // the server refuses shorter ones
     const cur = GAME.run, run = await cur; if (GAME.over !== res || GAME.run !== cur) return; if (!run) return say('순위표에 연결하지 못했습니다.');
     last = { p_run: run, p_value: res.mode === 'race' ? Math.round(res.T * 1000) : GAME.score, p_secs: Math.round(res.t * 100) / 100 }; $('reg-name').value = OPT.nick || ''; R.lands(); $('reg-send').disabled = false; f.hidden = false;
   };
