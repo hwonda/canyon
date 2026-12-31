@@ -7,16 +7,16 @@ RET.step = (dt) => {
   const m = GAME.mode, x = P.pos.x, z = P.pos.z, b = BASIN[0], slack = RET.out ? 0.94 : 1; let out = P.out;
   if (m === 'survive') out ||= Math.hypot(x - b.x, z - b.z) > BOUND.survive * slack;
   else { // searched near the last good station only, so cutting across to a later part of the canyon still counts as leaving
-    const n = nearestS(x, z, RET.s, 1600), free = n.d < (pathAt(n.s).w + BOUND.wide) * slack || BASIN.some((q) => Math.abs(q.s - RET.s) < 4500 && Math.hypot(x - q.x, z - q.z) < BOUND.basin * slack);
-    if (m === 'free') { if (!out) RET.s = nearestS(x, z).s; } else if (!out && free) RET.s = n.s; else out = true;
+    const g = m === 'strike' && GAME.boss?.base ? GAME.boss.pos : null, near = !!g && RET.s > stage().end - 4500 && Math.hypot(x - g.x, z - g.z) < BOUND.basin * slack, n = nearestS(x, z, RET.s, 1600), free = near || n.d < (pathAt(n.s).w + BOUND.wide) * slack || BASIN.some((q) => Math.abs(q.s - RET.s) < 4500 && Math.hypot(x - q.x, z - q.z) < BOUND.basin * slack), past = m === 'strike' && !near && n.s > stage().end + 800 && !BASIN.some((q) => q.s === stage().end && Math.hypot(x - q.x, z - q.z) < BOUND.basin * slack);
+    if (m === 'free') { if (!out) RET.s = nearestS(x, z).s; } else if (!out && free && !past) RET.s = n.s; else out = true;
   }
   if (!out) { RET.out = false; RET.t = Math.min(BOUND.t, RET.t + dt * 2); return; } // comes back slowly: skimming the border does not buy a fresh countdown
   if (!RET.out) { RET.out = true; SND.say('Return to the combat area', 6); }
-  if (m === 'survive') RET.p.set(b.x, 480, b.z); else { const a = pathAt(Math.min(path.len - 800, RET.s + 250)); RET.p.set(a.x, groundH(a.x, a.z) + 120, a.z); }
+  if (m === 'survive') RET.p.set(b.x, 480, b.z); else if (m === 'strike' && RET.s > stage().end - 1500) { const q = BASIN.find((k) => k.s === stage().end); if (GAME.boss?.base) RET.p.copy(GAME.boss.pos).setY(GAME.boss.pos.y + 120); else RET.p.set(q.x, 480, q.z); } else { const a = pathAt(Math.min(path.len - 800, RET.s + 250)); RET.p.set(a.x, groundH(a.x, a.z) + 120, a.z); }
   const c = Math.ceil(RET.t); RET.t -= dt; if (Math.ceil(RET.t) !== c) SND.beep(RET.t < 3 ? 880 : 620, 0.09, 0.09); if (RET.t <= 0) RET.back();
 };
 RET.back = () => { // no crash and no penalty, but no fresh hull or weapons either
-  const keep = { hp: P.hp, msl: P.msl, bomb: P.bomb, flare: P.flare, boost: P.boost }; resetPlayer(GAME.mode === 'survive' ? START.survive() : RET.s, GAME.mode === 'survive' ? 480 : undefined); Object.assign(P, keep); P.out = false; RET.blink = 1; feed('경로로 되돌렸습니다', 0, '#ffd27a');
+  const keep = { hp: P.hp, msl: P.msl, bomb: P.bomb, flare: P.flare, boost: P.boost }; resetPlayer(GAME.mode === 'survive' ? START.survive() : GAME.mode === 'strike' ? Math.min(RET.s, stage().end - 1800) : RET.s, startY()); Object.assign(P, keep); P.out = false; RET.blink = 1; feed('경로로 되돌렸습니다', 0, '#ffd27a');
 };
 // countdown, arrow and marker; y: the free line under the other warnings
 RET.draw = (cx, cy, y, S, tc) => {

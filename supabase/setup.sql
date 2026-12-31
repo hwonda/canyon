@@ -5,14 +5,16 @@ revoke all on schema private from public, anon, authenticated;
 
 create table if not exists private.canyon_runs (
   id uuid primary key default gen_random_uuid(),
-  mode text not null check (mode in ('strike', 'survive', 'race')),
+  mode text not null,
   diff text not null check (diff in ('easy', 'normal', 'hard')),
   started timestamptz not null default clock_timestamp(),
   used boolean not null default false
 );
+alter table private.canyon_runs drop constraint if exists canyon_runs_mode_check; -- 예전 표에는 스테이지가 없었다
+alter table private.canyon_runs add constraint canyon_runs_mode_check check (mode ~ '^(strike[1-4]?|survive|race)$');
 create index if not exists canyon_runs_started on private.canyon_runs (started);
 
--- board: strike, survive 는 난이도를 합친 순위, 레이스는 race_easy, race_normal, race_hard 로 나눈다
+-- board: strike1 ~ strike4(작전의 스테이지), survive 는 난이도를 합친 순위(strike 는 스테이지로 나누기 전의 기록), 레이스는 race_easy, race_normal, race_hard 로 나눈다
 -- value: 점수(높을수록 좋다). 레이스는 1/1000 초 단위 기록(낮을수록 좋다)
 create table if not exists private.canyon_scores (
   board text not null,
@@ -34,7 +36,7 @@ create or replace function public.canyon_start(p_mode text, p_diff text) returns
 language plpgsql security definer set search_path = '' as $$
 declare v_id uuid;
 begin
-  if p_mode is null or p_diff is null or p_mode not in ('strike', 'survive', 'race') or p_diff not in ('easy', 'normal', 'hard') then raise exception 'bad mode'; end if;
+  if p_mode is null or p_diff is null or p_mode !~ '^(strike[1-4]?|survive|race)$' or p_diff not in ('easy', 'normal', 'hard') then raise exception 'bad mode'; end if;
   delete from private.canyon_runs where started < clock_timestamp() - interval '6 hours';
   if (select count(*) from private.canyon_runs where started > clock_timestamp() - interval '1 minute') > 1000 then raise exception 'busy'; end if;
   insert into private.canyon_runs (mode, diff) values (p_mode, p_diff) returning id into v_id;
@@ -57,7 +59,7 @@ begin
     v_board := 'race_' || r.diff; v_sort := p_value;
   else
     v_mult := case r.diff when 'easy' then 0.2 when 'normal' then 1 else 5 end;
-    if p_value % 10 <> 0 or p_value > v_mult * (12000 + 3000 * p_secs) or (r.mode = 'strike' and p_secs < 120) then raise exception 'bad score'; end if;
+    if p_value % 10 <> 0 or p_value > v_mult * (12000 + 3000 * p_secs) or (r.mode = 'strike' and p_secs < 120) or (r.mode ~ '^strike[1-4]$' and p_secs < 20) then raise exception 'bad score'; end if;
     v_board := r.mode; v_sort := -p_value;
   end if;
   insert into private.canyon_scores as s (board, player, name, country, diff, value, sort) values (v_board, p_player, v_name, p_country, r.diff, p_value, v_sort)
